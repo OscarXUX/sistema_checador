@@ -47,11 +47,20 @@ Hecho: Oscar pidió la misma estructura del sistema de tickets (23/11/2026) y qu
 
 | Prioridad | Pregunta | Explicación | Respuesta / Recomendación | Estado |
 |---|---|---|---|---|
-| 🔴 Alta | **TE-02** · ¿Quién redacta el aviso de privacidad y cómo se recaba el consentimiento para la huella? | La huella es un dato biométrico y el tipo de sangre un dato de salud (sensibles); RFC, CURP, NSS y foto son datos personales (LFPDPPP 2025) | Oscar (30/11/2026): lo redactamos nosotros. Falta el texto y los datos del responsable, que es Teracrom (razón social, domicilio y contacto para derechos ARCO) y el formato de consentimiento por escrito | ⚠️ Parcial 30/11/2026 |
+| 🔴 Alta | **TE-02** · ¿Quién redacta el aviso de privacidad y cómo se recaba el consentimiento para la huella? | La huella es un dato biométrico y el tipo de sangre un dato de salud (sensibles); RFC, CURP, NSS y foto son datos personales (LFPDPPP 2025) | Oscar (30/11/2026): lo redactamos nosotros. Borrador del aviso integral, el consentimiento por escrito y el aviso para la terminal listo el 30/11/2026 (documento compartido fuera del repositorio). Responsable: Francisco Omar Rodríguez López (Teracrom); contacto ARCO: Miguel Ángel Páramo Yáñez. Falta que Teracrom confirme la colonia del domicilio, el plazo de conservación (TE-08) y las transferencias (contador o nómina externa), y una revisión legal | ⚠️ Parcial 30/11/2026 |
 
 ### 3.1 TE-02 · Qué se resolvió y qué falta
 
-Hecho: se decidió quién lo hace (nosotros, 30/11/2026). Falta: redactar el aviso y el formato de consentimiento, con los datos del responsable. Mientras no estén listos no se capturan huellas, rostros ni tipos de sangre reales.
+Hecho: se decidió quién lo hace (nosotros, 30/11/2026) y se redactó el borrador con los datos del responsable.
+
+| Qué | Cómo quedó |
+|---|---|
+| Aviso integral | Responsable, datos (sensibles marcados), finalidades con y sin consentimiento, transferencias, conservación, derechos ARCO y cambios |
+| Consentimiento | Formato por escrito con Sí/No por dato: huella, rostro y tipo de sangre; alternativa si no autoriza |
+| Aviso para la terminal | Versión corta para imprimir junto al checador |
+| Dónde está | Documento compartido fuera del repositorio, porque lleva datos del responsable |
+
+Falta: que Teracrom confirme la colonia (la Constancia de Situación Fiscal y el dato recibido no coinciden), el plazo de conservación (TE-08) y las transferencias, y una revisión legal. Mientras no se firme el consentimiento no se capturan huellas, rostros ni tipos de sangre reales.
 
 ---
 
