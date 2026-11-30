@@ -267,7 +267,7 @@ Respuestas de Oscar:
 
 ### 9.3 Aviso de privacidad
 
-Para redactarlo hacen falta: razón social y domicilio del responsable (la empresa del cliente, no Teracrom), un correo o área para los derechos ARCO, el plazo de conservación (TE-08) y si los datos se comparten con alguien (por ejemplo, el despacho de nómina). Debe cubrir huella, rostro, foto, tipo de sangre, RFC, CURP y NSS, con consentimiento expreso por escrito para los datos sensibles.
+Para redactarlo hacen falta: razón social y domicilio del responsable (Teracrom, confirmado el 30/11/2026), un correo o área para los derechos ARCO, el plazo de conservación (TE-08) y si los datos se comparten con alguien (por ejemplo, el despacho de nómina). Debe cubrir huella, rostro, foto, tipo de sangre, RFC, CURP y NSS, con consentimiento expreso por escrito para los datos sensibles.
 
 Siguen abiertas: P1, P10, P11, P12 y P13.
 

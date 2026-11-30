@@ -47,7 +47,7 @@ Hecho: Oscar pidió la misma estructura del sistema de tickets (23/11/2026) y qu
 
 | Prioridad | Pregunta | Explicación | Respuesta / Recomendación | Estado |
 |---|---|---|---|---|
-| 🔴 Alta | **TE-02** · ¿Quién redacta el aviso de privacidad y cómo se recaba el consentimiento para la huella? | La huella es un dato biométrico y el tipo de sangre un dato de salud (sensibles); RFC, CURP, NSS y foto son datos personales (LFPDPPP 2025) | Oscar (30/11/2026): lo redactamos nosotros. Falta el texto, los datos del responsable (razón social, domicilio y contacto para derechos ARCO) y el formato de consentimiento por escrito | ⚠️ Parcial 30/11/2026 |
+| 🔴 Alta | **TE-02** · ¿Quién redacta el aviso de privacidad y cómo se recaba el consentimiento para la huella? | La huella es un dato biométrico y el tipo de sangre un dato de salud (sensibles); RFC, CURP, NSS y foto son datos personales (LFPDPPP 2025) | Oscar (30/11/2026): lo redactamos nosotros. Falta el texto y los datos del responsable, que es Teracrom (razón social, domicilio y contacto para derechos ARCO) y el formato de consentimiento por escrito | ⚠️ Parcial 30/11/2026 |
 
 ### 3.1 TE-02 · Qué se resolvió y qué falta
 
