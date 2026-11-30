@@ -232,4 +232,42 @@ Para las tareas de Oscar (sección 7.4): ya existen `kardex.exportar`, `turnos.p
 
 Corrección manual (3.3): ✅ Resuelto con el permiso `kardex.corregir`. Detalle en `docs/parches/2026-11-23/10-50_correccion-de-checadas-e-incidencias-en-dashboard.md`.
 
-Siguen abiertas: P1 (nota 14: validación de turnos con check obligatorio) y P9 (reparto con Oscar; O1–O3 ya están entregadas).
+Siguen abiertas (al 23/11): P1 y P9. Ver sección 9 para las nuevas.
+
+---
+
+## 9. Tipos de movimiento y aviso de privacidad (agregado 30/11/2026)
+
+Respuestas de Oscar:
+
+| Pendiente | Respuesta | Qué implica |
+|---|---|---|
+| TE-01 · "Por qué sale" | "Puede ser entrada, salida, salida a comer, entrada de comer, salida de descanso o entrada de descanso" | El motivo es el tipo de movimiento. Hoy existen los cuatro primeros; faltan **salida a descanso** y **regreso de descanso** |
+| TE-02 · Aviso de privacidad | "El aviso de privacidad lo hacemos nosotros" | Hay que redactar el aviso y el consentimiento por escrito antes de capturar datos sensibles reales |
+
+### 9.1 Preguntas para programar el descanso
+
+| # | Pregunta | Opciones | Recomendación |
+|---|---|---|---|
+| P10 | ¿Cómo sabe el sistema que una salida es a descanso y no a comer? | A) Con una tecla de la terminal: la DS-K1T804AEF tiene 6 estados (1 entrada, 2 salida, 3 y 4 comida, 5 y 6 "horas extra") y los dos últimos se pueden renombrar como descanso; B) Por duración (menos de N minutos es descanso); C) Por horario del turno | A: es lo que eligió el empleado y no depende de adivinar. Hay que confirmar en la terminal que las teclas 5 y 6 se pueden renombrar |
+| P11 | ¿El descanso cuenta como tiempo trabajado? | A) Sí, no se descuenta (LFT art. 63 y 64: el descanso dentro de la jornada continua se computa como tiempo efectivo cuando el trabajador no puede salir); B) Se descuenta como la comida | A, salvo que el cliente diga otra cosa |
+| P12 | ¿Cuántos descansos al día y de cuánto tiempo? | Por turno: número máximo y minutos permitidos (por ejemplo 2 de 15 minutos) | Configurarlo en el turno, igual que la comida, para poder calificar "Descanso excedido" en el catálogo de tipos de evento |
+| P13 | ¿El descanso se muestra en el kardex y en el Excel? | A) Columnas propias (salida y regreso de descanso, minutos de descanso); B) Solo el total de minutos | A |
+
+### 9.2 Qué se haría con esas respuestas
+
+| Pieza | Cambio |
+|---|---|
+| Checadas | Tipos nuevos `rest_out` y `rest_in`; mapear las teclas 5 y 6 de la terminal (P10) |
+| Clasificación | El descanso no se confunde con la comida; las checadas de descanso se emparejan entre sí |
+| Turno | Número y minutos de descanso permitidos (P12) |
+| Resumen diario | Minutos de descanso, sin descontarlos de lo trabajado si P11 = A |
+| Catálogo de tipos de evento | Nuevo grupo "Descanso" con "Descanso en tiempo" y "Descanso excedido" |
+| Kardex, Excel, dashboard y corrección manual | Columnas y opciones de descanso (P13) |
+
+### 9.3 Aviso de privacidad
+
+Para redactarlo hacen falta: razón social y domicilio del responsable (la empresa del cliente, no Teracrom), un correo o área para los derechos ARCO, el plazo de conservación (TE-08) y si los datos se comparten con alguien (por ejemplo, el despacho de nómina). Debe cubrir huella, rostro, foto, tipo de sangre, RFC, CURP y NSS, con consentimiento expreso por escrito para los datos sensibles.
+
+Siguen abiertas: P1, P10, P11, P12 y P13.
+
