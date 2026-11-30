@@ -1,6 +1,6 @@
 # Seguridad: resuelto
 
-> Pendientes · actualizado 23/11/2026 · Resueltos y parciales, con cómo se resolvieron.
+> Pendientes · actualizado 30/11/2026 · Resueltos y parciales, con cómo se resolvieron.
 
 ---
 
@@ -142,6 +142,13 @@ Danny corrió `composer audit` el 18/11/2026: sin vulnerabilidades reportadas. `
 |---|---|
 | Resultado | "No security vulnerability advisories found." |
 | Detalle | `docs/parches/2026-11-18/17-15_wijmo-por-pagina-y-empleados-paginados.md` |
+
+
+Revisiones posteriores:
+
+| Fecha | Resultado | Detalle |
+|---|---|---|
+| 30/11/2026 | 5 avisos en `symfony/http-kernel`, `symfony/routing` y `symfony/mailer`; actualizados a 7.4.24 o más | `docs/parches/2026-11-30/11-10_actualizar-symfony-avisos-de-seguridad.md` |
 
 ---
 

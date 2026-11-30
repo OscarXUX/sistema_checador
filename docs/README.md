@@ -1,6 +1,6 @@
 # Documentación del sistema checador
 
-> Índice · actualizado 23/11/2026 · Cómo está organizada la carpeta.
+> Índice · actualizado 30/11/2026 · Cómo está organizada la carpeta.
 
 ---
 
@@ -34,14 +34,16 @@ docs/
 │   │   ├── 20-00_turnos-nocturnos-kardex-json-y-despliegue.md
 │   │   ├── 20-40_candado-pruebas-config-en-cache.md
 │   │   └── 21-50_horarios-comida-recalculo-y-responsividad.md
-│   └── 2026-11-23/
-│       ├── 09-10_perfiles-y-permisos.md
-│       ├── 09-22_o1-o2-o3-excel-rotaciones-medios.md
-│       ├── 09-50_merge-permisos-con-o1-o2-o3.md
-│       ├── 10-25_ventanas-tipos-evento-y-validaciones.md
-│       ├── 10-50_correccion-de-checadas-e-incidencias-en-dashboard.md
-│       ├── 10-58_foto-y-tipo-de-sangre.md
-│       └── 11-20_nomenclatura-en-todo-el-codigo.md
+│   ├── 2026-11-23/
+│   │   ├── 09-10_perfiles-y-permisos.md
+│   │   ├── 09-22_o1-o2-o3-excel-rotaciones-medios.md
+│   │   ├── 09-50_merge-permisos-con-o1-o2-o3.md
+│   │   ├── 10-25_ventanas-tipos-evento-y-validaciones.md
+│   │   ├── 10-50_correccion-de-checadas-e-incidencias-en-dashboard.md
+│   │   ├── 10-58_foto-y-tipo-de-sangre.md
+│   │   └── 11-20_nomenclatura-en-todo-el-codigo.md
+│   └── 2026-11-30/
+│       └── 11-10_actualizar-symfony-avisos-de-seguridad.md
 ├── despliegue/
 │   └── 2026-11-22/
 │       └── 20-00_GUIA_DESPLIEGUE_PRODUCCION.md
