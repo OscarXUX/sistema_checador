@@ -25,10 +25,10 @@ class SyncOptimizationTest extends TestCase
     use RefreshDatabase;
 
     /** @var array<int, array<string, mixed>> */
-    private array $deviceEvents = [];
+    private array $lstEventosTerminal = [];
 
     /** @var array<int, array<string, mixed>> */
-    private array $acsConditions = [];
+    private array $lstCondiciones = [];
 
     private bool $deviceFails = false;
 
@@ -45,14 +45,14 @@ class SyncOptimizationTest extends TestCase
 
             if (str_contains($request->url(), 'AcsEvent')) {
                 $cond = $request->data()['AcsEventCond'];
-                $this->acsConditions[] = $cond;
-                $slice = array_slice($this->deviceEvents, (int) $cond['searchResultPosition'], (int) $cond['maxResults']);
-                $more = (int) $cond['searchResultPosition'] + count($slice) < count($this->deviceEvents);
+                $this->lstCondiciones[] = $cond;
+                $lstPagina = array_slice($this->lstEventosTerminal, (int) $cond['searchResultPosition'], (int) $cond['maxResults']);
+                $more = (int) $cond['searchResultPosition'] + count($lstPagina) < count($this->lstEventosTerminal);
 
                 return Http::response(['AcsEvent' => [
                     'responseStatusStrg' => $more ? 'MORE' : 'OK',
-                    'totalMatches' => count($this->deviceEvents),
-                    'InfoList' => $slice,
+                    'totalMatches' => count($this->lstEventosTerminal),
+                    'InfoList' => $lstPagina,
                 ]], 200);
             }
 
@@ -82,10 +82,10 @@ class SyncOptimizationTest extends TestCase
             ]);
         }
 
-        $statuses = ['checkIn' => '09:0', 'breakOut' => '14:0', 'breakIn' => '15:0', 'checkOut' => '18:1'];
+        $dataEstados = ['checkIn' => '09:0', 'breakOut' => '14:0', 'breakIn' => '15:0', 'checkOut' => '18:1'];
         for ($i = 1; $i <= $count; $i++) {
-            foreach ($statuses as $status => $time) {
-                $this->deviceEvents[] = [
+            foreach ($dataEstados as $status => $time) {
+                $this->lstEventosTerminal[] = [
                     'employeeNoString' => (string) (2000 + $i),
                     'time' => '2026-11-18T'.$time.($i % 10).':00-06:00',
                     'attendanceStatus' => $status,
@@ -121,13 +121,13 @@ class SyncOptimizationTest extends TestCase
         $this->assertSame(50, DailySummary::count());
         $this->assertSame(DailySummary::STATUS_ON_TIME, DailySummary::firstOrFail()->status);
 
-        $second = [];
-        $queries = $this->countQueries(function () use ($coordinator, $start, $end, &$second): void {
-            $second = $coordinator->run($start, $end);
+        $dataSegunda = [];
+        $queries = $this->countQueries(function () use ($coordinator, $start, $end, &$dataSegunda): void {
+            $dataSegunda = $coordinator->run($start, $end);
         });
 
-        $this->assertSame(0, $second['inserted']);
-        $this->assertSame(200, $second['skipped']);
+        $this->assertSame(0, $dataSegunda['inserted']);
+        $this->assertSame(200, $dataSegunda['skipped']);
         // Antes: 2 consultas por checada (400). Ahora: empleados, turnos y checadas existentes
         $this->assertLessThanOrEqual(5, $queries);
     }
@@ -135,7 +135,7 @@ class SyncOptimizationTest extends TestCase
     public function test_duplicate_events_in_the_same_download_are_saved_once(): void
     {
         $this->seedEmployees(1);
-        $this->deviceEvents[] = $this->deviceEvents[0];
+        $this->lstEventosTerminal[] = $this->lstEventosTerminal[0];
 
         $stats = app(AttendanceSyncCoordinator::class)->run(
             Carbon::parse('2026-11-18 00:00:00'),
@@ -153,7 +153,7 @@ class SyncOptimizationTest extends TestCase
 
         $this->artisan('hikvision:sync')->assertSuccessful();
 
-        $this->assertSame('2026-11-18T00:00:00', substr($this->acsConditions[0]['startTime'], 0, 19));
+        $this->assertSame('2026-11-18T00:00:00', substr($this->lstCondiciones[0]['startTime'], 0, 19));
         $this->assertSame('2026-11-18T10:30:00', substr(Cache::get(AttendanceSyncCoordinator::CURSOR_KEY), 0, 19));
     }
 
@@ -164,7 +164,7 @@ class SyncOptimizationTest extends TestCase
 
         $this->artisan('hikvision:sync')->assertSuccessful();
 
-        $this->assertSame('2026-11-18T10:20:00', substr($this->acsConditions[0]['startTime'], 0, 19));
+        $this->assertSame('2026-11-18T10:20:00', substr($this->lstCondiciones[0]['startTime'], 0, 19));
         $this->assertSame('2026-11-18T10:31:00', substr(Cache::get(AttendanceSyncCoordinator::CURSOR_KEY), 0, 19));
     }
 
@@ -176,7 +176,7 @@ class SyncOptimizationTest extends TestCase
         $this->artisan('hikvision:sync')->assertSuccessful();
 
         $expected = Carbon::parse('2026-11-18 10:30:00')->subDays(AttendanceSyncCoordinator::MAX_LOOKBACK_DAYS);
-        $this->assertSame($expected->format('Y-m-d\TH:i:s'), substr($this->acsConditions[0]['startTime'], 0, 19));
+        $this->assertSame($expected->format('Y-m-d\TH:i:s'), substr($this->lstCondiciones[0]['startTime'], 0, 19));
     }
 
     public function test_cursor_does_not_move_when_the_device_fails(): void
@@ -202,7 +202,7 @@ class SyncOptimizationTest extends TestCase
             ->expectsOutputToContain('Ya hay una sincronización en curso')
             ->assertSuccessful();
 
-        $this->assertSame([], $this->acsConditions);
+        $this->assertSame([], $this->lstCondiciones);
 
         $lock->release();
         $this->postJson('/device/sync')->assertOk();

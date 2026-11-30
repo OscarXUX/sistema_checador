@@ -106,5 +106,5 @@ El código nuevo usa la nomenclatura de tickets (`txt-`, `cb-`, `ck-`, `rb-`, `b
 | Prioridad | Pendiente | Detalle |
 |---|---|---|
 | 🟡 Media | Rutas nuevas de Oscar (O1–O3) | El `RouteProtectionTest` ahora exige `can:`; usar `kardex.exportar`, `turnos.programar` y `terminal.usuarios` |
-| 🟡 Media | Pantalla de bitácora | Sigue consultándose en DBeaver; puede ir en Administración con su propio permiso |
+| ✅ Resuelto | Pantalla de bitácora | `docs/parches/2026-11-30/11-45_catalogos-bitacora-campos-y-refresco.md` |
 | 🟢 Baja | Usuarios por persona en Teracrom | TE-05 queda parcial: falta saber quién tendrá cuenta y con qué perfil |

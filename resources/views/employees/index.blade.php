@@ -107,8 +107,8 @@
                 </div>
 
                 <div class="col-12 col-sm-4">
-                    <label for="txtRfc" class="form-label small fw-medium">RFC</label>
-                    <input id="txtRfc"
+                    <label for="txtRfc" class="form-label small fw-medium">RFC @if(in_array('rfc', $lstCamposObligatorios, true)) <span class="text-danger">*</span>@endif</label>
+                    <input id="txtRfc" @if(in_array('rfc', $lstCamposObligatorios, true)) required @endif
                            name="rfc"
                            type="text"
                            class="form-control font-mono-tabular text-uppercase"
@@ -120,8 +120,8 @@
                 </div>
 
                 <div class="col-12 col-sm-5">
-                    <label for="txtCurp" class="form-label small fw-medium">CURP</label>
-                    <input id="txtCurp"
+                    <label for="txtCurp" class="form-label small fw-medium">CURP @if(in_array('curp', $lstCamposObligatorios, true)) <span class="text-danger">*</span>@endif</label>
+                    <input id="txtCurp" @if(in_array('curp', $lstCamposObligatorios, true)) required @endif
                            name="curp"
                            type="text"
                            class="form-control font-mono-tabular text-uppercase"
@@ -133,8 +133,8 @@
                 </div>
 
                 <div class="col-12 col-sm-3">
-                    <label for="txtNss" class="form-label small fw-medium">NSS (11 dígitos)</label>
-                    <input id="txtNss"
+                    <label for="txtNss" class="form-label small fw-medium">NSS (11 dígitos) @if(in_array('nss', $lstCamposObligatorios, true)) <span class="text-danger">*</span>@endif</label>
+                    <input id="txtNss" @if(in_array('nss', $lstCamposObligatorios, true)) required @endif
                            name="nss"
                            type="text"
                            class="form-control font-mono-tabular"
@@ -147,28 +147,23 @@
 
                 <div class="col-12 col-sm-6">
                     <label for="cbDepartamento" class="form-label small fw-medium">Departamento <span class="text-danger">*</span></label>
-                    <input id="cbDepartamento"
-                           name="department"
-                           type="text"
-                           class="form-control"
-                           list="opcionesDepartamento"
-                           required
-                           maxlength="100">
-                    <datalist id="opcionesDepartamento">
+                    {{-- Nota 15: catálogo de departamentos (Catálogos → Departamentos) --}}
+                    <select id="cbDepartamento" name="department" class="form-select" required>
+                        <option value="">Elige un departamento</option>
                         @foreach($lstDepartamentos as $dept)
-                            <option value="{{ $dept }}"></option>
+                            <option value="{{ $dept }}">{{ $dept }}</option>
                         @endforeach
-                    </datalist>
+                    </select>
                 </div>
 
                 <div class="col-12 col-sm-6">
-                    <label for="txtPuesto" class="form-label small fw-medium">Puesto <span class="text-danger">*</span></label>
-                    <input id="txtPuesto"
-                           name="position"
-                           type="text"
-                           class="form-control"
-                           required
-                           maxlength="100">
+                    <label for="cbPuesto" class="form-label small fw-medium">Puesto <span class="text-danger">*</span></label>
+                    <select id="cbPuesto" name="position" class="form-select" required>
+                        <option value="">Elige un puesto</option>
+                        @foreach($lstPuestos as $puesto)
+                            <option value="{{ $puesto }}">{{ $puesto }}</option>
+                        @endforeach
+                    </select>
                 </div>
 
                 <div class="col-12 col-sm-8">
@@ -204,8 +199,8 @@
                 {{-- Nota 16: tipo de sangre (dato de salud, solo con permiso) y foto --}}
                 @can('empleados.datos_salud')
                 <div class="col-12 col-sm-4">
-                    <label for="cbTipoSangre" class="form-label small fw-medium">Tipo de sangre</label>
-                    <select id="cbTipoSangre" name="blood_type" class="form-select">
+                    <label for="cbTipoSangre" class="form-label small fw-medium">Tipo de sangre @if(in_array('blood_type', $lstCamposObligatorios, true)) <span class="text-danger">*</span>@endif</label>
+                    <select id="cbTipoSangre" name="blood_type" class="form-select" @if(in_array('blood_type', $lstCamposObligatorios, true)) required @endif>
                         <option value="">Sin registrar</option>
                         @foreach(\App\Models\Employee::BLOOD_TYPES as $tipo)
                             <option value="{{ $tipo }}">{{ $tipo }}</option>
@@ -684,13 +679,21 @@ document.addEventListener('DOMContentLoaded', () => {
         const lblTipoSangre = document.getElementById('lblTipoSangre');
         if (lblTipoSangre) lblTipoSangre.textContent = dataEmpleado.has_blood_type ? 'Registrado (protegido)' : 'Sin registrar';
         renderPhoto(dataEmpleado);
-        document.getElementById('cbDepartamento').value = dataEmpleado.department || '';
-        document.getElementById('txtPuesto').value = dataEmpleado.position || '';
+        // Si el valor del empleado ya no está activo en el catálogo, se agrega para no perderlo
+        asignarOpcion(document.getElementById('cbDepartamento'), dataEmpleado.department);
+        asignarOpcion(document.getElementById('cbPuesto'), dataEmpleado.position);
         document.getElementById('cbTurno').value = String(dataEmpleado.work_shift_id || '');
         document.getElementById('ckActivo').checked = Boolean(dataEmpleado.is_active);
         document.getElementById('lblTituloEmpleado').textContent = `Editar Empleado #${dataEmpleado.hikvision_employee_no}`;
         btnGuardarEmpleado.textContent = 'Actualizar Cambios';
         mdEmpleado.showModal();
+    }
+
+    function asignarOpcion(cbLista, valor) {
+        if (valor && !Array.from(cbLista.options).some((opcion) => opcion.value === valor)) {
+            cbLista.add(new Option(`${valor} (inactivo)`, valor));
+        }
+        cbLista.value = valor || '';
     }
 
     function setPersonalIdsLocked(locked) {
@@ -737,7 +740,7 @@ document.addEventListener('DOMContentLoaded', () => {
             hikvision_employee_no: document.getElementById('txtNumeroReloj').value,
             full_name: document.getElementById('txtNombre').value,
             department: document.getElementById('cbDepartamento').value,
-            position: document.getElementById('txtPuesto').value,
+            position: document.getElementById('cbPuesto').value,
             work_shift_id: Number(document.getElementById('cbTurno').value),
             is_active: document.getElementById('ckActivo').checked,
         };

@@ -231,11 +231,11 @@ class HikvisionIsapiServiceTest extends TestCase
 
         Log::shouldHaveReceived('error')
             ->once()
-            ->withArgs(function (string $message, array $context): bool {
+            ->withArgs(function (string $message, array $dataContexto): bool {
                 return str_contains($message, '0x50000001')
-                    && ! array_key_exists('raw_body', $context)
-                    && ($context['body']['subStatusCode'] ?? null) === 'badXmlContent'
-                    && ($context['body']['errorCode'] ?? null) === '0x50000001';
+                    && ! array_key_exists('raw_body', $dataContexto)
+                    && ($dataContexto['body']['subStatusCode'] ?? null) === 'badXmlContent'
+                    && ($dataContexto['body']['errorCode'] ?? null) === '0x50000001';
             });
 
         Http::assertSent(function (Request $request): bool {
@@ -352,10 +352,10 @@ class HikvisionIsapiServiceTest extends TestCase
         } catch (HikvisionConnectionException) {
             Log::shouldHaveReceived('error')
                 ->once()
-                ->withArgs(function (string $message, array $context): bool {
+                ->withArgs(function (string $message, array $dataContexto): bool {
                     return str_contains($message, 'statusCode != 1')
-                        && ($context['status_code'] ?? null) === 6
-                        && ($context['body']['errorCode'] ?? null) === 1610612737;
+                        && ($dataContexto['status_code'] ?? null) === 6
+                        && ($dataContexto['body']['errorCode'] ?? null) === 1610612737;
                 });
         }
     }
@@ -434,13 +434,13 @@ class HikvisionIsapiServiceTest extends TestCase
         } catch (HikvisionConnectionException) {
             Log::shouldHaveReceived('error')
                 ->once()
-                ->withArgs(function (string $message, array $context): bool {
-                    $encoded = (string) json_encode($context);
+                ->withArgs(function (string $message, array $dataContexto): bool {
+                    $encoded = (string) json_encode($dataContexto);
 
-                    return ($context['status_code'] ?? null) === 4
-                        && ! array_key_exists('raw_body', $context)
+                    return ($dataContexto['status_code'] ?? null) === 4
+                        && ! array_key_exists('raw_body', $dataContexto)
                         && ! str_contains($encoded, 'PLANTILLA_BIOMETRICA_DE_PRUEBA')
-                        && ($context['body']['CaptureFingerPrint']['fingerPrintData']['fingerData'] ?? null) === '[REDACTADO]';
+                        && ($dataContexto['body']['CaptureFingerPrint']['fingerPrintData']['fingerData'] ?? null) === '[REDACTADO]';
                 });
         }
     }

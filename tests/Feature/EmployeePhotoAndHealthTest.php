@@ -27,6 +27,7 @@ class EmployeePhotoAndHealthTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->registrarCatalogos(['Calidad'], ['Inspectora', 'Supervisora']);
         Storage::fake(Employee::PHOTO_DISK);
 
         $shift = WorkShift::create([
@@ -42,12 +43,12 @@ class EmployeePhotoAndHealthTest extends TestCase
     /**
      * @return array<string, mixed>
      */
-    private function payload(array $extra = []): array
+    private function payload(array $dataExtra = []): array
     {
         return [
             'hikvision_employee_no' => '5001', 'full_name' => 'Rosa Ibarra', 'department' => 'Calidad',
             'position' => 'Inspectora', 'work_shift_id' => $this->employee->work_shift_id, 'is_active' => true,
-            ...$extra,
+            ...$dataExtra,
         ];
     }
 

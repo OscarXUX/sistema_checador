@@ -182,7 +182,7 @@
                 {{ ($dataDashboard['live_logs_scope'] ?? 'today') === 'recent' ? 'Monitor en Vivo de Checadas (Últimas registradas)' : 'Monitor en Vivo de Checadas (Hoy)' }}
             </h2>
             <small class="text-secondary">
-                Última actualización: <span id="lblActualizado" class="font-mono-tabular">{{ $dataDashboard['generated_at'] }}</span>
+                Última actualización: <span id="lblActualizado" class="font-mono-tabular">{{ $dataDashboard['generated_at'] }}</span> · se actualiza cada minuto
             </small>
         </div>
 
@@ -399,6 +399,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function refrescarDashboard() {
+        ultimaActualizacion = Date.now();
         try {
             const dataRespuesta = await apiFetch('{{ route("dashboard.data") }}', { method: 'GET' });
             pintarDashboard(dataRespuesta);
@@ -408,6 +409,18 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     document.getElementById('btnRefrescar').addEventListener('click', refrescarDashboard);
+
+    // Se actualiza solo cada minuto mientras la pestaña está a la vista; al volver a ella, de inmediato
+    const SEGUNDOS_REFRESCO = 60;
+    let ultimaActualizacion = Date.now();
+    const refrescarSiToca = () => {
+        if (document.visibilityState === 'visible' && Date.now() - ultimaActualizacion >= SEGUNDOS_REFRESCO * 1000) {
+            ultimaActualizacion = Date.now();
+            refrescarDashboard();
+        }
+    };
+    setInterval(refrescarSiToca, 5000);
+    document.addEventListener('visibilitychange', refrescarSiToca);
     window.addEventListener('hikvision:synced', refrescarDashboard);
 });
 </script>

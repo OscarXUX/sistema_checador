@@ -19,6 +19,7 @@ class EmployeeManagementTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->registrarCatalogos(['Ingeniería', 'Ventas', 'Almacén', 'Calidad'], ['QA Lead', 'Engineering Manager', 'Asesor', 'Montacarguista', 'Inspectora']);
 
         // Todas las rutas requieren sesión (SE-01)
         $this->actingAs(User::factory()->create());

@@ -22,6 +22,7 @@ class AuditLogTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->registrarCatalogos(['Compras'], ['Analista', 'Jefa de Compras']);
 
         $this->user = User::factory()->create();
         $this->actingAs($this->user);
@@ -39,7 +40,7 @@ class AuditLogTest extends TestCase
         ]);
     }
 
-    private function employeePayload(WorkShift $shift, array $overrides = []): array
+    private function employeePayload(WorkShift $shift, array $dataCambios = []): array
     {
         return [
             'hikvision_employee_no' => '5100',
@@ -51,7 +52,7 @@ class AuditLogTest extends TestCase
             'position' => 'Analista',
             'work_shift_id' => $shift->id,
             'is_active' => true,
-            ...$overrides,
+            ...$dataCambios,
         ];
     }
 

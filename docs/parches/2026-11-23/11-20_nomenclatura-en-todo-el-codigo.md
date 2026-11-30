@@ -74,4 +74,4 @@ Base de datos, llaves JSON de las respuestas, `name` de los campos de formulario
 | Prioridad | Pendiente | Detalle |
 |---|---|---|
 | 🟡 Media | Código nuevo de Oscar | Debe usar la guía desde ya; las pantallas que tenga en una rama sin subir chocarán con estos ids: hacer `git pull` antes de seguir |
-| 🟢 Baja | Pruebas automáticas | Las variables dentro de `tests/` no se renombraron (solo los ids que revisan); se pueden migrar cuando se toque cada prueba |
+| ✅ Resuelto | Pruebas automáticas | `docs/parches/2026-11-30/11-45_catalogos-bitacora-campos-y-refresco.md` |

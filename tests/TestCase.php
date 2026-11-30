@@ -29,4 +29,20 @@ abstract class TestCase extends BaseTestCase
 
         return $app;
     }
+
+    /**
+     * Da de alta departamentos y puestos en los catálogos (nota 15) para las pruebas que usan el formulario.
+     *
+     * @param  list<string>  $lstDepartamentos
+     * @param  list<string>  $lstPuestos
+     */
+    protected function registrarCatalogos(array $lstDepartamentos, array $lstPuestos = []): void
+    {
+        foreach ($lstDepartamentos as $nombre) {
+            \App\Models\Department::firstOrCreate(['name' => $nombre]);
+        }
+        foreach ($lstPuestos as $nombre) {
+            \App\Models\Position::firstOrCreate(['name' => $nombre]);
+        }
+    }
 }

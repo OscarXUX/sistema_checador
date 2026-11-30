@@ -80,6 +80,21 @@ class Employee extends Model
             }
         });
 
+        // Nota 15: un departamento o puesto que llega por fuera del formulario (sincronización, consola)
+        // se agrega al catálogo para que no quede un valor huérfano
+        static::saved(function (Employee $employee): void {
+            if ($employee->wasRecentlyCreated || $employee->wasChanged('department')) {
+                if (filled($employee->department)) {
+                    Department::firstOrCreate(['name' => $employee->department]);
+                }
+            }
+            if ($employee->wasRecentlyCreated || $employee->wasChanged('position')) {
+                if (filled($employee->position)) {
+                    Position::firstOrCreate(['name' => $employee->position]);
+                }
+            }
+        });
+
         // Si el empleado se elimina (sin historial), su foto también
         static::deleted(function (Employee $employee): void {
             if ($employee->photo_path !== null) {

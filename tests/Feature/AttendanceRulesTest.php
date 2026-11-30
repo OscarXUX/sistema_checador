@@ -41,11 +41,11 @@ class AttendanceRulesTest extends TestCase
     }
 
     /**
-     * @param  list<string|array{0: string, 1: string}>  $punches  hora o [hora, tecla]
+     * @param  list<string|array{0: string, 1: string}>  $lstChecadas  hora o [hora, tecla]
      */
-    private function punch(array $punches, string $date = '2026-11-10'): DailySummary
+    private function punch(array $lstChecadas, string $date = '2026-11-10'): DailySummary
     {
-        foreach ($punches as $punch) {
+        foreach ($lstChecadas as $punch) {
             [$time, $key] = is_array($punch) ? $punch : [$punch, AttendanceLog::EVENT_UNCLASSIFIED];
             AttendanceLog::create([
                 'employee_id' => $this->employee->id, 'device_ip' => '192.168.0.69',
@@ -175,15 +175,15 @@ class AttendanceRulesTest extends TestCase
     public function test_windows_must_contain_shift_hours_and_not_overlap(): void
     {
         $this->actingAs(User::factory()->create());
-        $base = ['exit_window_start' => '17:00', 'exit_window_end' => '20:00', 'repeat_threshold_minutes' => 3];
+        $dataBase = ['exit_window_start' => '17:00', 'exit_window_end' => '20:00', 'repeat_threshold_minutes' => 3];
 
-        $this->put("/catalogos/ventanas/{$this->shift->id}", [...$base, 'entry_window_start' => '09:30', 'entry_window_end' => '11:00'])
+        $this->put("/catalogos/ventanas/{$this->shift->id}", [...$dataBase, 'entry_window_start' => '09:30', 'entry_window_end' => '11:00'])
             ->assertSessionHasErrors('entry_window_start');
 
-        $this->put("/catalogos/ventanas/{$this->shift->id}", [...$base, 'entry_window_start' => '08:00', 'entry_window_end' => '17:30'])
+        $this->put("/catalogos/ventanas/{$this->shift->id}", [...$dataBase, 'entry_window_start' => '08:00', 'entry_window_end' => '17:30'])
             ->assertSessionHasErrors('exit_window_start');
 
-        $this->put("/catalogos/ventanas/{$this->shift->id}", [...$base, 'entry_window_start' => '08:00'])
+        $this->put("/catalogos/ventanas/{$this->shift->id}", [...$dataBase, 'entry_window_start' => '08:00'])
             ->assertSessionHasErrors('entry_window_end');
 
         $this->assertFalse($this->shift->fresh()->hasCustomWindows());

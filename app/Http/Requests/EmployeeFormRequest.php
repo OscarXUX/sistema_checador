@@ -59,18 +59,47 @@ abstract class EmployeeFormRequest extends FormRequest
             $uniqueRule->ignore($ignoreId);
         }
 
-        return [
+        $dataReglas = [
             'hikvision_employee_no' => ['required', 'string', 'max:32', 'regex:/^[A-Za-z0-9_-]+$/', $uniqueRule],
             'full_name' => ['required', 'string', 'max:150'],
             'rfc' => ['nullable', 'string', 'min:12', 'max:13', 'regex:/^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/'],
             'curp' => ['nullable', 'string', 'size:18', 'regex:/^[A-Z]{4}\d{6}[HM][A-Z]{5}[A-Z0-9]\d$/'],
             'nss' => ['nullable', 'string', 'size:11', 'regex:/^\d{11}$/'],
             'blood_type' => ['nullable', 'string', Rule::in(\App\Models\Employee::BLOOD_TYPES)],
-            'department' => ['required', 'string', 'max:100'],
-            'position' => ['required', 'string', 'max:100'],
+            // Nota 15: solo valores activos del catálogo (o el que ya tenía el empleado, aunque se haya desactivado)
+            'department' => ['required', 'string', 'max:100', $this->catalogRule(\App\Models\Department::class, 'department', 'departamento')],
+            'position' => ['required', 'string', 'max:100', $this->catalogRule(\App\Models\Position::class, 'position', 'puesto')],
             'work_shift_id' => ['required', 'integer', 'exists:work_shifts,id'],
             'is_active' => ['boolean'],
         ];
+
+        // Nota 17: campos opcionales que el administrador volvió obligatorios (solo si quien captura puede verlos)
+        foreach (\App\Support\EmployeeFields::required() as $campo) {
+            $permiso = \App\Support\EmployeeFields::OPTIONAL[$campo][1];
+            if ($this->user()?->can($permiso) && isset($dataReglas[$campo])) {
+                $dataReglas[$campo][0] = 'required';
+            }
+        }
+
+        return $dataReglas;
+    }
+
+    /**
+     * El valor debe existir activo en el catálogo, salvo que sea el que el empleado ya tenía.
+     *
+     * @param  class-string<\Illuminate\Database\Eloquent\Model>  $clase
+     */
+    private function catalogRule(string $clase, string $columna, string $nombre): \Closure
+    {
+        return function (string $attribute, mixed $value, \Closure $fail) use ($clase, $columna, $nombre): void {
+            $empleado = $this->route('employee');
+            if ($empleado instanceof \App\Models\Employee && $empleado->{$columna} === $value) {
+                return;
+            }
+            if (! $clase::active()->where('name', $value)->exists()) {
+                $fail("Elige un {$nombre} del catálogo.");
+            }
+        };
     }
 
     /**
@@ -88,6 +117,10 @@ abstract class EmployeeFormRequest extends FormRequest
             'work_shift_id.required' => 'Debe seleccionar un turno fiscal.',
             'rfc.min' => 'El RFC debe tener al menos 12 caracteres.',
             'blood_type.in' => 'Elige un tipo de sangre de la lista.',
+            'rfc.required' => 'El RFC es obligatorio.',
+            'curp.required' => 'La CURP es obligatoria.',
+            'nss.required' => 'El NSS es obligatorio.',
+            'blood_type.required' => 'El tipo de sangre es obligatorio.',
             'rfc.max' => 'El RFC no puede exceder 13 caracteres.',
             'rfc.regex' => 'El RFC no cumple con la estructura válida del SAT (12 o 13 caracteres).',
             'curp.size' => 'La CURP debe tener exactamente 18 caracteres.',

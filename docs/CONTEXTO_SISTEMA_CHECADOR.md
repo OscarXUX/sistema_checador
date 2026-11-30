@@ -1,6 +1,6 @@
 # Sistema checador: control de entradas y salidas con terminal Hikvision
 
-> Referencia · actualizado 23/11/2026 · Para quien se integra al proyecto.
+> Referencia · actualizado 30/11/2026 · Para quien se integra al proyecto.
 
 ---
 
@@ -82,6 +82,8 @@ tests/                                          95 pruebas (Feature y Unit)
 | `attendance_event_types` | Catálogo de tipos de evento (A tiempo, Retardo, Retardo mayor, Salida anticipada…) con rango de minutos | Los iniciales (`is_system`) no se borran |
 | `shift_rotations`, `shift_rotation_steps`, `employee_groups`, `shift_rotation_assignments`, `shift_exceptions` | Rotaciones por ciclo, grupos de empleados, asignaciones (empleado/grupo/depto) y excepciones por fechas | Prioridad: excepción > empleado > grupo > depto > base |
 | `marking_methods` | Catálogo de medios de marcaje (huella, rostro, tarjeta, PIN) y capacidades ISAPI | `face` bloqueado por aviso de privacidad `TE-02` |
+| `departments`, `positions` | Catálogos de departamentos y puestos (nota 15) | El empleado guarda el nombre; renombrar actualiza en cascada |
+| `settings` | Configuración llave → valor | `employee.required_fields`: campos de la ficha obligatorios (nota 17) |
 | `employees` | Empleados con `hikvision_employee_no`, RFC/CURP/NSS y tipo de sangre cifrados, `photo_path` (foto en `storage/app/private/employee-photos`), `fingerprint_enrolled`, `card_no`, `card_enrolled`, `pin_configured`, `device_synced_at` | El PIN nunca se guarda en la base; `rfc_hash` y `curp_hash` permiten buscar completos |
 | `attendance_logs` | Cada checada tal como llegó del reloj, con `event_type` y `raw_payload` (JSON) | Único `(employee_id, punched_at)`; no se puede editar desde Eloquent. La base impide borrar a un empleado que tenga checadas (`restrictOnDelete`) |
 | `daily_summaries` | Resumen por empleado y día: entrada, comida, salida, minutos trabajados, retardo, salida anticipada, comida excedida, horas extra, estado, tipos de evento e incidencias (JSON) | Se recalcula al llegar cada checada nueva |
@@ -117,7 +119,7 @@ tests/                                          95 pruebas (Feature y Unit)
 | Funcionalidad | Estado |
 |---|---|
 | Inicio de sesión sin registro público | ✅ Implementado (SE-01) |
-| Bitácora de acciones de usuarios | ✅ Implementado; se consulta en DBeaver (SE-09) |
+| Bitácora de acciones de usuarios | ✅ Implementado; pantalla Administración → Bitácora con `bitacora.consultar` (SE-09) |
 | Descargar checadas de la terminal por ISAPI (paginado) | ✅ Implementado, probado solo con respuestas simuladas |
 | Evitar checadas duplicadas | ✅ Implementado |
 | Calcular retardos, minutos de comida, trabajados y horas extra | ✅ Implementado |
@@ -126,10 +128,11 @@ tests/                                          95 pruebas (Feature y Unit)
 | Alta de empleados en la terminal y captura remota de huella | ✅ Implementado, sin probar con el aparato |
 | Mostrar **por qué** sale una persona | ❌ No existe; falta definirlo (TE-01) |
 | Perfiles y permisos con estructura de tickets | ✅ Implementado (SE-02) |
+| Catálogos de departamentos y puestos; campos obligatorios configurables | ✅ Implementado (notas 15 y 17) |
 | Clasificación por hora, checadas repetidas o fuera de orden y tipos de evento | ✅ Implementado (paquete 3) |
 | Corrección manual de checadas con motivo e incidencias en el dashboard | ✅ Implementado (`kardex.corregir`) |
 | Foto y tipo de sangre del empleado | ✅ Implementado; el tipo de sangre con `empleados.datos_salud`. Falta el aviso de privacidad (TE-02) |
-| Monitor que se actualice solo | ❌ Solo se actualiza con el botón "Refrescar"; lo automático es el estado de la terminal (cada 30 s) |
+| Monitor que se actualice solo | ✅ Cada minuto mientras la pestaña está a la vista |
 | Turnos que cruzan la medianoche | ✅ Implementado en `WorkShift` y `AttendanceCalculatorService` (SE-11); pendiente confirmar con cliente si aplica (TE-07) |
 
 ---

@@ -115,6 +115,7 @@ class ProfilesAndPermissionsTest extends TestCase
         $profile->permissions()->sync(Permission::whereIn('key', ['empleados.consultar', 'empleados.actualizar'])->pluck('id'));
         $user = User::factory()->create(['profile_id' => $profile->id]);
         $employee = $this->makeEmployee();
+        $this->registrarCatalogos([], ['Supervisora']);
 
         $this->actingAs($user)->getJson("/employees/{$employee->id}")
             ->assertOk()

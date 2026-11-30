@@ -29,6 +29,7 @@ final class Permissions
         'kardex' => 'Kardex',
         'medios' => 'Medios de marcaje',
         'catalogos' => 'Catálogos',
+        'bitacora' => 'Bitácora',
     ];
 
     /** clave => [módulo, descripción, detalles] (en el orden en que se muestran) */
@@ -53,6 +54,7 @@ final class Permissions
         'medios.administrar' => ['medios', 'Administrar medios de marcaje', 'Detectar los medios de la terminal y activar o desactivar cada uno.'],
         'catalogos.consultar' => ['catalogos', 'Consultar catálogos', 'Ver las ventanas de horario por turno y los tipos de evento.'],
         'catalogos.administrar' => ['catalogos', 'Administrar catálogos', 'Cambiar ventanas de horario y tipos de evento (recalcula los resúmenes).'],
+        'bitacora.consultar' => ['bitacora', 'Consultar la bitácora', 'Ver quién hizo qué y cuándo (sin datos protegidos).'],
     ];
 
     /** Permisos del perfil "Consulta" que crea la migración */

@@ -37,13 +37,13 @@ class PunchCorrectionTest extends TestCase
     }
 
     /**
-     * @param  list<string>  $times
+     * @param  list<string>  $lstHoras
      * @return array<string, AttendanceLog>
      */
-    private function punch(array $times, string $date = '2026-11-10'): array
+    private function punch(array $lstHoras, string $date = '2026-11-10'): array
     {
         $lstChecadas = [];
-        foreach ($times as $time) {
+        foreach ($lstHoras as $time) {
             $lstChecadas[$time] = AttendanceLog::create([
                 'employee_id' => $this->employee->id, 'device_ip' => '192.168.0.69', 'punched_at' => "{$date} {$time}",
                 'event_type' => AttendanceLog::EVENT_UNCLASSIFIED, 'verification_mode' => 'fingerprint', 'raw_payload' => [],

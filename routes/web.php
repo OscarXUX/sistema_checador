@@ -1,9 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\AuditLogController as AdminAuditLogController;
 use App\Http\Controllers\Admin\PermissionController as AdminPermissionController;
 use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Catalog\BasicCatalogController;
+use App\Http\Controllers\Catalog\EmployeeFieldsController;
 use App\Http\Controllers\Catalog\EventTypeController;
 use App\Http\Controllers\Catalog\TimeWindowController;
 use App\Http\Controllers\DashboardController;
@@ -73,6 +76,9 @@ Route::middleware('auth')->group(function (): void {
         Route::delete('/kardex/punches/{attendanceLog}/correction', [PunchCorrectionController::class, 'destroy'])->middleware('can:kardex.corregir')->name('kardex.correction.destroy');
     });
 
+    // Bitácora de acciones (SE-09), con su propio permiso
+    Route::get('/bitacora', [AdminAuditLogController::class, 'index'])->middleware('can:bitacora.consultar')->name('audit.index');
+
     // Administración: usuarios, perfiles y catálogo de permisos (solo el perfil administrador)
     Route::prefix('administracion')->name('admin.')->middleware('can:administrar')->group(function (): void {
         Route::get('/usuarios', [AdminUserController::class, 'index'])->name('users');
@@ -100,6 +106,15 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/tipos-evento', [EventTypeController::class, 'store'])->middleware('can:catalogos.administrar')->name('event-types.store');
         Route::put('/tipos-evento/{eventType}', [EventTypeController::class, 'update'])->middleware('can:catalogos.administrar')->name('event-types.update');
         Route::delete('/tipos-evento/{eventType}', [EventTypeController::class, 'destroy'])->middleware('can:catalogos.administrar')->name('event-types.destroy');
+
+        Route::get('/campos-ficha', [EmployeeFieldsController::class, 'index'])->middleware('can:catalogos.consultar')->name('employee-fields');
+        Route::put('/campos-ficha', [EmployeeFieldsController::class, 'update'])->middleware('can:catalogos.administrar')->name('employee-fields.update');
+
+        // Departamentos y puestos (nota 15): un solo controlador para los catálogos de nombre + descripción
+        Route::get('/{catalogo}', [BasicCatalogController::class, 'index'])->middleware('can:catalogos.consultar')->whereIn('catalogo', ['departamentos', 'puestos'])->name('basic');
+        Route::post('/{catalogo}', [BasicCatalogController::class, 'store'])->middleware('can:catalogos.administrar')->whereIn('catalogo', ['departamentos', 'puestos'])->name('basic.store');
+        Route::put('/{catalogo}/{id}', [BasicCatalogController::class, 'update'])->middleware('can:catalogos.administrar')->whereIn('catalogo', ['departamentos', 'puestos'])->whereNumber('id')->name('basic.update');
+        Route::delete('/{catalogo}/{id}', [BasicCatalogController::class, 'destroy'])->middleware('can:catalogos.administrar')->whereIn('catalogo', ['departamentos', 'puestos'])->whereNumber('id')->name('basic.destroy');
     });
 
     // Turnos Laborales, Rotaciones y Excepciones

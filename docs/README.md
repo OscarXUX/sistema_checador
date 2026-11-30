@@ -43,7 +43,8 @@ docs/
 │   │   ├── 10-58_foto-y-tipo-de-sangre.md
 │   │   └── 11-20_nomenclatura-en-todo-el-codigo.md
 │   └── 2026-11-30/
-│       └── 11-10_actualizar-symfony-avisos-de-seguridad.md
+│       ├── 11-10_actualizar-symfony-avisos-de-seguridad.md
+│       └── 11-45_catalogos-bitacora-campos-y-refresco.md
 ├── despliegue/
 │   └── 2026-11-22/
 │       └── 20-00_GUIA_DESPLIEGUE_PRODUCCION.md

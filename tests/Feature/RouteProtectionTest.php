@@ -22,7 +22,7 @@ class RouteProtectionTest extends TestCase
 
     public function test_every_route_requires_authentication(): void
     {
-        $unprotected = [];
+        $lstSinAuth = [];
 
         foreach (Route::getRoutes() as $route) {
             if (in_array($route->uri(), self::PUBLIC_URIS, true)) {
@@ -30,11 +30,11 @@ class RouteProtectionTest extends TestCase
             }
 
             if (! in_array('auth', $route->gatherMiddleware(), true)) {
-                $unprotected[] = implode('|', $route->methods()).' /'.$route->uri();
+                $lstSinAuth[] = implode('|', $route->methods()).' /'.$route->uri();
             }
         }
 
-        $this->assertSame([], $unprotected, "Rutas sin 'auth':\n".implode("\n", $unprotected));
+        $this->assertSame([], $lstSinAuth, "Rutas sin 'auth':\n".implode("\n", $lstSinAuth));
     }
 
     /**
@@ -48,7 +48,7 @@ class RouteProtectionTest extends TestCase
 
     public function test_every_authenticated_route_declares_its_permission(): void
     {
-        $withoutPermission = [];
+        $lstSinPermiso = [];
 
         foreach (Route::getRoutes() as $route) {
             $uri = $route->uri();
@@ -60,10 +60,10 @@ class RouteProtectionTest extends TestCase
                 ->contains(fn ($middleware): bool => is_string($middleware) && str_starts_with($middleware, 'can:'));
 
             if (! $hasCan) {
-                $withoutPermission[] = implode('|', $route->methods()).' /'.$uri;
+                $lstSinPermiso[] = implode('|', $route->methods()).' /'.$uri;
             }
         }
 
-        $this->assertSame([], $withoutPermission, "Rutas sin 'can:':\n".implode("\n", $withoutPermission));
+        $this->assertSame([], $lstSinPermiso, "Rutas sin 'can:':\n".implode("\n", $lstSinPermiso));
     }
 }

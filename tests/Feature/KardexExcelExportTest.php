@@ -140,8 +140,8 @@ class KardexExcelExportTest extends TestCase
 
             // Verificar que los valores crudos sensibles NUNCA aparecen en ninguna hoja
             foreach ($spreadsheet->getAllSheets() as $sheet) {
-                $rows = $sheet->toArray();
-                $flat = json_encode($rows, JSON_UNESCAPED_UNICODE);
+                $lstFilas = $sheet->toArray();
+                $flat = json_encode($lstFilas, JSON_UNESCAPED_UNICODE);
                 $this->assertStringNotContainsString(self::RFC, (string) $flat);
                 $this->assertStringNotContainsString(self::CURP, (string) $flat);
                 $this->assertStringNotContainsString(self::NSS, (string) $flat);

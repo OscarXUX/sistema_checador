@@ -239,9 +239,9 @@ class ShiftScheduleTest extends TestCase
     }
 
     /**
-     * @param  list<int>  $shiftIds
+     * @param  list<int>  $lstIdsTurnos
      */
-    private function createRotation(string $name, int $cycleDays, array $shiftIds): ShiftRotation
+    private function createRotation(string $name, int $cycleDays, array $lstIdsTurnos): ShiftRotation
     {
         $rotation = ShiftRotation::create([
             'name' => $name,
@@ -249,7 +249,7 @@ class ShiftScheduleTest extends TestCase
             'is_active' => true,
         ]);
 
-        foreach (array_values($shiftIds) as $idx => $shiftId) {
+        foreach (array_values($lstIdsTurnos) as $idx => $shiftId) {
             $rotation->steps()->create([
                 'work_shift_id' => $shiftId,
                 'step_order' => $idx + 1,

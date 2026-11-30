@@ -137,6 +137,7 @@ class User extends Authenticatable
             'shifts.index' => 'turnos.consultar',
             'marking-methods.index' => 'medios.consultar',
             'catalogs.windows' => 'catalogos.consultar',
+            'audit.index' => 'bitacora.consultar',
         ];
 
         foreach ($dataPantallas as $route => $permission) {

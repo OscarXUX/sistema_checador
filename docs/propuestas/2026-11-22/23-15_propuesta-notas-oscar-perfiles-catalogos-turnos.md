@@ -271,3 +271,15 @@ Para redactarlo hacen falta: razón social y domicilio del responsable (la empre
 
 Siguen abiertas: P1, P10, P11, P12 y P13.
 
+---
+
+## 10. Avance (agregado 30/11/2026)
+
+| Nota | Estado |
+|---|---|
+| 15 · Departamento y puesto como catálogo | ✅ Resuelto: `docs/parches/2026-11-30/11-45_catalogos-bitacora-campos-y-refresco.md` |
+| 17 · Campos opcionales configurables | ✅ Resuelto (RFC, CURP, NSS y tipo de sangre): mismo parche |
+| Bitácora en pantalla | ✅ Resuelto: mismo parche |
+
+Siguen abiertas: P1 y P10–P13.
+

@@ -22,6 +22,7 @@ class MarkingMethodsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->registrarCatalogos(['Operaciones'], ['Técnico']);
 
         $this->actingAs(User::factory()->create());
 

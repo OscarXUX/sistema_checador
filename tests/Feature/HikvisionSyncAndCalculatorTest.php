@@ -51,14 +51,14 @@ class HikvisionSyncAndCalculatorTest extends TestCase
         // Entrada 09:20 (+20 min retardo > 10m tolerancia)
         // Comida 14:00 a 14:50 (50 min <= 60m)
         // Salida 19:20 -> bruto = 600 min, neto = 550 min -> extra = 70 min
-        $events = [
+        $lstEventos = [
             ['2026-11-10 09:20:00', 'check_in'],
             ['2026-11-10 14:00:00', 'break_out'],
             ['2026-11-10 14:50:00', 'break_in'],
             ['2026-11-10 19:20:00', 'check_out'],
         ];
 
-        foreach ($events as [$at, $type]) {
+        foreach ($lstEventos as [$at, $type]) {
             AttendanceLog::create([
                 'employee_id' => $employee->id,
                 'device_ip' => '192.168.0.69',
@@ -86,14 +86,14 @@ class HikvisionSyncAndCalculatorTest extends TestCase
 
         // 4 checadas sin tecla de estado (unclassified):
         // 1ª=09:05 (en tolerancia), 2ª=14:00, 3ª=15:25 (85m > 60m comida), 4ª=18:25
-        $punches = [
+        $lstChecadas = [
             '2026-11-10 09:05:00',
             '2026-11-10 14:00:00',
             '2026-11-10 15:25:00',
             '2026-11-10 18:25:00',
         ];
 
-        foreach ($punches as $at) {
+        foreach ($lstChecadas as $at) {
             AttendanceLog::create([
                 'employee_id' => $employee->id,
                 'device_ip' => '192.168.0.69',

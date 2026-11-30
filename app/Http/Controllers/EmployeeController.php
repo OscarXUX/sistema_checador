@@ -5,10 +5,13 @@ namespace App\Http\Controllers;
 use App\Exceptions\HikvisionConnectionException;
 use App\Http\Requests\StoreEmployeeRequest;
 use App\Http\Requests\UpdateEmployeeRequest;
+use App\Models\Department;
 use App\Models\Employee;
+use App\Models\Position;
 use App\Models\MarkingMethod;
 use App\Models\WorkShift;
 use App\Services\AuditLogger;
+use App\Support\EmployeeFields;
 use App\Services\HikvisionIsapiService;
 use App\Support\PersonalData;
 use Illuminate\Http\JsonResponse;
@@ -23,14 +26,15 @@ class EmployeeController extends Controller
     public function index(): View
     {
         $lstTurnos = WorkShift::orderBy('entry_time')->get();
-        $lstDepartamentos = Employee::select('department')
-            ->distinct()
-            ->orderBy('department')
-            ->pluck('department');
+        // Nota 15: departamentos y puestos activos del catálogo
+        $lstDepartamentos = Department::active()->orderBy('name')->pluck('name');
+        $lstPuestos = Position::active()->orderBy('name')->pluck('name');
 
         return view('employees.index', [
             'lstTurnos' => $lstTurnos,
             'lstDepartamentos' => $lstDepartamentos,
+            'lstPuestos' => $lstPuestos,
+            'lstCamposObligatorios' => EmployeeFields::required(),
             'dataPaginaEmpleados' => $this->paginateEmployees(1, self::DEFAULT_PER_PAGE, ''),
             'dataMediosMarcaje' => MarkingMethod::orderBy('id')->get()->keyBy('code'),
         ]);

@@ -24,12 +24,12 @@ class AuthTest extends TestCase
         $this->withoutVite();
     }
 
-    private function makeUser(array $attributes = []): User
+    private function makeUser(array $dataAtributos = []): User
     {
         return User::factory()->create([
             'email' => 'danny@example.com',
             'password' => self::VALID_PASSWORD,
-            ...$attributes,
+            ...$dataAtributos,
         ]);
     }
 

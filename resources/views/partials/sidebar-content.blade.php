@@ -92,14 +92,36 @@
                 <span>Tipos de evento</span>
             </a>
         </li>
+        <li class="nav-item">
+            <a href="{{ route('catalogs.basic', 'departamentos') }}"
+               class="nav-link {{ request()->routeIs('catalogs.basic*') && request()->route('catalogo') === 'departamentos' ? 'active' : '' }}">
+                <i class="bi bi-building" aria-hidden="true"></i>
+                <span>Departamentos</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="{{ route('catalogs.basic', 'puestos') }}"
+               class="nav-link {{ request()->routeIs('catalogs.basic*') && request()->route('catalogo') === 'puestos' ? 'active' : '' }}">
+                <i class="bi bi-briefcase" aria-hidden="true"></i>
+                <span>Puestos</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="{{ route('catalogs.employee-fields') }}"
+               class="nav-link {{ request()->routeIs('catalogs.employee-fields*') ? 'active' : '' }}">
+                <i class="bi bi-ui-checks" aria-hidden="true"></i>
+                <span>Campos de la ficha</span>
+            </a>
+        </li>
     </ul>
     @endcan
 
-    @can('administrar')
+    @if(auth()->user()->can('administrar') || auth()->user()->can('bitacora.consultar'))
     <div class="text-uppercase text-secondary fw-semibold mb-2 mt-4 px-2" style="font-size: 0.7rem; letter-spacing: 0.08em;">
         Administración
     </div>
     <ul class="nav flex-column gap-1">
+        @can('administrar')
         <li class="nav-item">
             <a href="{{ route('admin.users') }}"
                class="nav-link {{ request()->routeIs('admin.users*') ? 'active' : '' }}">
@@ -121,8 +143,18 @@
                 <span>Permisos</span>
             </a>
         </li>
+        @endcan
+        @can('bitacora.consultar')
+        <li class="nav-item">
+            <a href="{{ route('audit.index') }}"
+               class="nav-link {{ request()->routeIs('audit.*') ? 'active' : '' }}">
+                <i class="bi bi-journal-text" aria-hidden="true"></i>
+                <span>Bitácora</span>
+            </a>
+        </li>
+        @endcan
     </ul>
-    @endcan
+    @endif
 </nav>
 
 <div class="p-3 border-top border-secondary-subtle">
