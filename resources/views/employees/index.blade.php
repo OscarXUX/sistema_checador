@@ -189,10 +189,16 @@
                     @endif
                 </div>
 
-                <div class="col-12 col-sm-4 d-flex align-items-end">
-                    <div class="form-check form-switch mb-2">
+                <div class="col-12 col-sm-4 d-flex flex-column justify-content-end">
+                    <div class="form-check form-switch mb-1">
                         <input id="ckActivo" name="is_active" class="form-check-input" type="checkbox" value="1" checked>
                         <label class="form-check-label small" for="ckActivo">Empleado Activo</label>
+                    </div>
+                    {{-- P1: validación de turno por empleado --}}
+                    <div class="form-check form-switch mb-2">
+                        <input id="ckValidarTurno" name="validate_shift" class="form-check-input" type="checkbox" value="1" checked aria-describedby="lblAyudaValidarTurno">
+                        <label class="form-check-label small" for="ckValidarTurno">Validar contra su turno</label>
+                        <div id="lblAyudaValidarTurno" class="form-text small">Apagado: no se calculan retardos, salidas anticipadas ni ventanas.</div>
                     </div>
                 </div>
 
@@ -288,7 +294,7 @@
     </div>
 </dialog>
 
-<!-- Modal nativo <dialog>: Alta de Tarjeta RFID, PIN y Aviso Facial (TE-02) -->
+<!-- Modal nativo <dialog>: Alta de Tarjeta RFID y PIN (el rostro se agrega cuando se firme el consentimiento) -->
 <dialog id="mdMedios" class="app-dialog" closedby="any" aria-labelledby="lblTituloMedios">
     <div class="surface-card overflow-hidden">
         <div class="p-3 border-bottom border-secondary-subtle d-flex justify-content-between align-items-center">
@@ -363,17 +369,6 @@
                     </div>
                 </div>
             </form>
-
-            <!-- Reconocimiento Facial bloqueado por TE-02 -->
-            <div class="p-3 rounded border border-warning-subtle bg-dark bg-opacity-50">
-                <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
-                    <h3 class="h6 fw-semibold mb-0"><i class="bi bi-person-bounding-box me-1 text-warning" aria-hidden="true"></i>Reconocimiento Facial</h3>
-                    <span class="badge text-bg-warning">TE-02</span>
-                </div>
-                <p class="small text-secondary mb-0">
-                    El rostro es un dato biométrico. Su enrolamiento permanece bloqueado en espera del aviso de privacidad <strong>TE-02</strong>.
-                </p>
-            </div>
         </div>
 
         <div class="p-3 border-top border-secondary-subtle d-flex justify-content-end">
@@ -650,6 +645,7 @@ document.addEventListener('DOMContentLoaded', () => {
         setPersonalIdsLocked(false);
         document.getElementById('txtIdEmpleado').value = '';
         document.getElementById('ckActivo').checked = true;
+        document.getElementById('ckValidarTurno').checked = true;
         document.getElementById('lblTituloEmpleado').textContent = 'Nuevo Empleado';
         btnGuardarEmpleado.textContent = 'Guardar Empleado';
         mdEmpleado.showModal();
@@ -684,6 +680,7 @@ document.addEventListener('DOMContentLoaded', () => {
         asignarOpcion(document.getElementById('cbPuesto'), dataEmpleado.position);
         document.getElementById('cbTurno').value = String(dataEmpleado.work_shift_id || '');
         document.getElementById('ckActivo').checked = Boolean(dataEmpleado.is_active);
+        document.getElementById('ckValidarTurno').checked = dataEmpleado.validate_shift !== false;
         document.getElementById('lblTituloEmpleado').textContent = `Editar Empleado #${dataEmpleado.hikvision_employee_no}`;
         btnGuardarEmpleado.textContent = 'Actualizar Cambios';
         mdEmpleado.showModal();
@@ -743,6 +740,7 @@ document.addEventListener('DOMContentLoaded', () => {
             position: document.getElementById('cbPuesto').value,
             work_shift_id: Number(document.getElementById('cbTurno').value),
             is_active: document.getElementById('ckActivo').checked,
+            validate_shift: document.getElementById('ckValidarTurno').checked,
         };
         const cbTipoSangre = document.getElementById('cbTipoSangre');
         if (cbTipoSangre) {

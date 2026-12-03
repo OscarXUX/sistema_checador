@@ -283,3 +283,19 @@ Siguen abiertas: P1, P10, P11, P12 y P13.
 
 Siguen abiertas: P1 y P10–P13.
 
+---
+
+## 11. Respuestas (agregado 02/12/2026)
+
+Oscar: "lo hagamos nosotros". Se programó la recomendación de cada pregunta.
+
+| # | Respuesta | Qué se hizo |
+|---|---|---|
+| P1 | Opción B: un interruptor por empleado | ✅ Resuelto: "Validar contra su turno" en la ficha. Detalle en `docs/parches/2026-12-02/18-48_descansos-y-validacion-de-turno.md` |
+| P10 | A: teclas 5 y 6 de la terminal | ✅ Resuelto: mismo parche. Falta confirmar en la terminal real |
+| P11 | A: el descanso cuenta como trabajado; se descuenta solo el excedente | ✅ Resuelto: mismo parche |
+| P12 | Por turno: número y minutos (2 de 15 por omisión) | ✅ Resuelto: mismo parche |
+| P13 | A: columnas propias | ✅ Resuelto: kardex, CSV y Excel |
+
+Siguen abiertas: P9.
+

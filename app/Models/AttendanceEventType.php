@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * Catálogo de tipos de evento (nota 4 de Oscar): el nombre que recibe una entrada, salida o comida
  * según sus minutos. Entrada = minutos de retardo; salida = minutos antes de la hora de salida;
- * comida = minutos por encima de la comida permitida.
+ * comida = minutos por encima de la comida permitida; descanso = minutos por encima de los descansos permitidos.
  */
 class AttendanceEventType extends Model
 {
@@ -16,6 +16,7 @@ class AttendanceEventType extends Model
         'entrada' => 'Entrada (minutos de retardo)',
         'salida' => 'Salida (minutos antes de la hora)',
         'comida' => 'Comida (minutos excedidos)',
+        'descanso' => 'Descanso (minutos excedidos)',
     ];
 
     public const COLORS = [

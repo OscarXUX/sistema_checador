@@ -1,6 +1,6 @@
 # Teracrom: sin resolver
 
-> Pendientes · actualizado 30/11/2026 · Solo lo abierto (sin resolver y parciales).
+> Pendientes · actualizado 02/12/2026 · Solo lo abierto (sin resolver y parciales).
 
 ---
 
@@ -8,8 +8,8 @@
 
 | Estado | Cantidad |
 |---|---|
-| ✅ Resuelto | 0 |
-| ⚠️ Parcial | 3 |
+| ✅ Resuelto | 1 |
+| ⚠️ Parcial | 2 |
 | ❌ Sin resolver | 5 |
 
 Detalle y evidencia: `docs/auditorias/2026-11-17/11-15_AUDITORIA_SISTEMA_CHECADOR_VS_GUIA_SEGURIDAD.md`.
@@ -20,7 +20,6 @@ Detalle y evidencia: `docs/auditorias/2026-11-17/11-15_AUDITORIA_SISTEMA_CHECADO
 
 | Prioridad | Pregunta | Explicación | Respuesta / Recomendación | Estado |
 |---|---|---|---|---|
-| 🔴 Alta | **TE-01** · ¿Cómo se registra "por qué sale" una persona? | El pedido lo menciona, pero el sistema solo guarda entrada, comida y salida | Oscar (30/11/2026): el motivo es el tipo de movimiento: entrada, salida, salida a comer, regreso de comer, salida a descanso y regreso de descanso. Falta definir P10–P13 de la propuesta (cómo se distingue el descanso, si cuenta como trabajado y su límite) | ⚠️ Parcial 30/11/2026 |
 | 🟡 Media | **TE-05** · ¿Quiénes usarán el sistema y qué puede hacer cada uno? | Necesario para SE-01 y SE-02 | Propuesta: administración (todo) y consulta (dashboard y kardex) | ⚠️ Parcial 23/11/2026 |
 | 🟢 Baja | **TE-07** · ¿Hay turnos nocturnos que cruzan la medianoche? | Define si hace falta SE-11 | Si los hay, se corrige el cálculo antes de producción | ❌ Sin resolver |
 | 🟢 Baja | **TE-08** · ¿Cuánto tiempo se conservan las checadas? | Define la retención de OP-08 | Recomendación: conservar al menos el periodo que pida el área legal o de nómina | ❌ Sin resolver |

@@ -181,7 +181,7 @@ class ReportController extends Controller
      */
     private function queryKardexRows(array $dataFiltros): array
     {
-        $query = DailySummary::with(['employee.workShift', 'entryEventType', 'exitEventType', 'mealEventType'])
+        $query = DailySummary::with(['employee.workShift', 'entryEventType', 'exitEventType', 'mealEventType', 'restEventType'])
             ->whereBetween('work_date', [$dataFiltros['start_date'], $dataFiltros['end_date']])
             ->whereHas('employee', function ($q) use ($dataFiltros): void {
                 if ($dataFiltros['department'] !== '') {
@@ -237,6 +237,9 @@ class ReportController extends Controller
                 'break_out' => $summary->break_out?->format('H:i:s') ?? '--:--',
                 'break_in' => $summary->break_in?->format('H:i:s') ?? '--:--',
                 'last_check_out' => $summary->last_check_out?->format('H:i:s') ?? '--:--',
+                // Descansos (P13): salida y regreso de cada uno y minutos totales
+                'rests_label' => $summary->restsLabel() !== '' ? $summary->restsLabel() : '--:--',
+                'rest_minutes' => $summary->rest_minutes,
                 'worked_minutes' => $summary->worked_minutes,
                 'ordinary_hours' => round($ordinaryMinutes / 60, 2),
                 'worked_hours' => round($summary->worked_minutes / 60, 2),
@@ -249,12 +252,12 @@ class ReportController extends Controller
                 // Paquete 3: tipos de evento del catálogo e incidencias de la jornada
                 'early_exit_minutes' => $summary->early_exit_minutes,
                 'corrected_punches' => $summary->corrected_punches,
-                'events' => collect([$summary->entryEventType, $summary->mealEventType, $summary->exitEventType])
+                'events' => collect([$summary->entryEventType, $summary->mealEventType, $summary->restEventType, $summary->exitEventType])
                     ->filter()
                     ->map(fn ($type): array => ['name' => $type->name, 'color' => $type->color])
                     ->values()
                     ->all(),
-                'events_label' => collect([$summary->entryEventType, $summary->mealEventType, $summary->exitEventType])->filter()->pluck('name')->implode(', '),
+                'events_label' => collect([$summary->entryEventType, $summary->mealEventType, $summary->restEventType, $summary->exitEventType])->filter()->pluck('name')->implode(', '),
                 'incidents' => $summary->incidentList(),
                 'incidents_label' => collect($summary->incidentList())->map(fn (array $i): string => "{$i['label']} ({$i['at']})")->implode('; '),
             ];

@@ -22,6 +22,8 @@ class DailySummary extends Model
 
     public const STATUS_MEAL_EXCEEDED = 'meal_exceeded';
 
+    public const STATUS_IN_REST = 'in_rest';
+
     public const STATUS_INCOMPLETE = 'incomplete';
 
     public const STATUS_ABSENT = 'absent';
@@ -31,6 +33,7 @@ class DailySummary extends Model
         self::STATUS_LATE,
         self::STATUS_IN_MEAL,
         self::STATUS_MEAL_EXCEEDED,
+        self::STATUS_IN_REST,
         self::STATUS_INCOMPLETE,
         self::STATUS_ABSENT,
     ];
@@ -41,17 +44,21 @@ class DailySummary extends Model
         'first_check_in',
         'break_out',
         'break_in',
+        'rests',
         'last_check_out',
         'worked_minutes',
         'meal_minutes',
+        'rest_minutes',
         'late_minutes',
         'overtime_minutes',
         'early_exit_minutes',
         'meal_exceeded_minutes',
+        'rest_exceeded_minutes',
         'status',
         'entry_event_type_id',
         'exit_event_type_id',
         'meal_event_type_id',
+        'rest_event_type_id',
         'incidents',
         'corrected_punches',
     ];
@@ -67,6 +74,10 @@ class DailySummary extends Model
             'last_check_out' => 'datetime',
             'worked_minutes' => 'integer',
             'meal_minutes' => 'integer',
+            'rests' => 'array',
+            'rest_minutes' => 'integer',
+            'rest_exceeded_minutes' => 'integer',
+            'rest_event_type_id' => 'integer',
             'late_minutes' => 'integer',
             'overtime_minutes' => 'integer',
             'early_exit_minutes' => 'integer',
@@ -99,6 +110,21 @@ class DailySummary extends Model
         return $this->belongsTo(AttendanceEventType::class, 'meal_event_type_id');
     }
 
+    public function restEventType(): BelongsTo
+    {
+        return $this->belongsTo(AttendanceEventType::class, 'rest_event_type_id');
+    }
+
+    /**
+     * Descansos de la jornada como texto: "10:00-10:15, 16:00-…" (P13).
+     */
+    public function restsLabel(): string
+    {
+        return collect($this->rests ?? [])
+            ->map(fn (array $rest): string => substr((string) ($rest['out'] ?? ''), 11, 5).'-'.($rest['in'] !== null ? substr((string) $rest['in'], 11, 5) : '…'))
+            ->implode(', ');
+    }
+
     /**
      * Incidencias de la jornada con su nombre en español (nota 3).
      *
@@ -120,6 +146,7 @@ class DailySummary extends Model
             self::STATUS_LATE => 'Retardo',
             self::STATUS_IN_MEAL => 'En Comida',
             self::STATUS_MEAL_EXCEEDED => 'Comida Excedida',
+            self::STATUS_IN_REST => 'En Descanso',
             self::STATUS_INCOMPLETE => 'Incompleto',
             self::STATUS_ABSENT => 'Falta',
             default => ucfirst($status),

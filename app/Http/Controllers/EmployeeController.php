@@ -87,7 +87,7 @@ class EmployeeController extends Controller
 
     private const AUDITED_FIELDS = [
         'hikvision_employee_no', 'full_name', 'rfc', 'curp', 'nss', 'blood_type',
-        'department', 'position', 'work_shift_id', 'is_active',
+        'department', 'position', 'work_shift_id', 'validate_shift', 'is_active',
     ];
 
     public function __construct(private readonly AuditLogger $audit) {}
@@ -173,6 +173,13 @@ class EmployeeController extends Controller
         $employee->load('workShift');
 
         [$old, $new] = $this->audit->diff($dataAntes, $employee->only(self::AUDITED_FIELDS));
+
+        // P1: activar o quitar la validación contra el turno recalcula los últimos 31 días del empleado
+        if (array_key_exists('validate_shift', $new)) {
+            app(\App\Services\AttendanceCalculatorService::class)
+                ->recalculateForScope(collect([$employee]), now()->subDays(31), now());
+        }
+
         if ($new !== []) {
             $this->audit->record(
                 'employee.updated',
@@ -447,7 +454,7 @@ class EmployeeController extends Controller
         return response()->json([
             'success' => false,
             'privacy_notice' => 'TE-02',
-            'message' => 'El enrolamiento de rostro es un dato biométrico y está en espera del aviso de privacidad (TE-02).',
+            'message' => 'El rostro es un dato biométrico: se da de alta cuando se firme el consentimiento del aviso de privacidad.',
         ], 422);
     }
 
@@ -548,6 +555,7 @@ class EmployeeController extends Controller
             'department' => $employee->department,
             'position' => $employee->position,
             'work_shift_id' => $employee->work_shift_id,
+            'validate_shift' => $employee->validate_shift !== false,
             'shift_name' => $employee->workShift?->name ?? 'Sin turno',
             'shift_schedule' => $employee->workShift?->schedule_label ?? '-',
             'is_active' => $employee->is_active,

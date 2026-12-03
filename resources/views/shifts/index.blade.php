@@ -86,6 +86,7 @@
                             <th scope="col">Horario</th>
                             <th scope="col">Jornada Neta</th>
                             <th scope="col">Comida Máx.</th>
+                            <th scope="col">Descansos</th>
                             <th scope="col">Tolerancia</th>
                             <th scope="col">Tope Semanal</th>
                             <th scope="col">Empleados Base</th>
@@ -99,6 +100,7 @@
                                 <td data-label="Horario" class="font-mono-tabular">{{ $shift->schedule_label }}</td>
                                 <td data-label="Jornada Neta" class="font-mono-tabular text-info">{{ number_format($shift->ordinaryDailyMinutes() / 60, 2) }} hrs/día</td>
                                 <td data-label="Comida Máx." class="font-mono-tabular">{{ $shift->meal_duration_minutes }} min</td>
+                                <td data-label="Descansos" class="font-mono-tabular">{{ $shift->rest_breaks_allowed }} × {{ $shift->rest_duration_minutes }} min</td>
                                 <td data-label="Tolerancia" class="font-mono-tabular">{{ $shift->tolerance_minutes }} min</td>
                                 <td data-label="Tope Semanal" class="font-mono-tabular">{{ $shift->max_weekly_hours }} hrs</td>
                                 <td data-label="Empleados Base"><span class="badge text-bg-secondary">{{ $shift->employees_count }}</span></td>
@@ -116,7 +118,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="text-center text-secondary py-4">No hay turnos registrados.</td>
+                                <td colspan="9" class="text-center text-secondary py-4">No hay turnos registrados.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -547,6 +549,16 @@
                     <input id="txtTurnoComida" name="meal_duration_minutes" type="number" class="form-control font-mono-tabular" min="15" max="180" required value="60">
                 </div>
 
+                <div class="col-12 col-sm-6">
+                    <label for="txtTurnoDescansos" class="form-label small fw-medium">Descansos al día</label>
+                    <input id="txtTurnoDescansos" name="rest_breaks_allowed" type="number" class="form-control font-mono-tabular" min="0" max="6" required value="2">
+                </div>
+
+                <div class="col-12 col-sm-6">
+                    <label for="txtTurnoDescansoMin" class="form-label small fw-medium">Minutos por descanso</label>
+                    <input id="txtTurnoDescansoMin" name="rest_duration_minutes" type="number" class="form-control font-mono-tabular" min="5" max="60" required value="15">
+                </div>
+
                 <div class="col-12 col-sm-4">
                     <label for="txtTurnoTolerancia" class="form-label small fw-medium">Tolerancia (min)</label>
                     <input id="txtTurnoTolerancia" name="tolerance_minutes" type="number" class="form-control font-mono-tabular" min="0" max="60" required value="10">
@@ -899,6 +911,8 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('dtTurnoEntrada').value = String(dataTurno.entry_time).slice(0, 5);
             document.getElementById('dtTurnoSalida').value = String(dataTurno.exit_time).slice(0, 5);
             document.getElementById('txtTurnoComida').value = dataTurno.meal_duration_minutes;
+            document.getElementById('txtTurnoDescansos').value = dataTurno.rest_breaks_allowed;
+            document.getElementById('txtTurnoDescansoMin').value = dataTurno.rest_duration_minutes;
             document.getElementById('txtTurnoTolerancia').value = dataTurno.tolerance_minutes;
             document.getElementById('txtTurnoTopeSemanal').value = dataTurno.max_weekly_hours;
             mdTurno.showModal();

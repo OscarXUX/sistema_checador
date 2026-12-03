@@ -29,6 +29,7 @@
             </div>
             <div class="small text-secondary">
                 De <span class="text-light fw-semibold font-mono-tabular" id="lblEmpleadosActivos">{{ $dataKpis['active_employees'] }}</span> empleados activos en padrón
+                · En descanso: <span class="text-light fw-semibold font-mono-tabular" id="lblEnDescanso">{{ $dataKpis['in_rest'] }}</span>
             </div>
         </article>
     </div>
@@ -320,6 +321,8 @@ document.addEventListener('DOMContentLoaded', () => {
         check_in: 'text-bg-success',
         break_out: 'text-bg-warning text-dark',
         break_in: 'text-bg-info text-dark',
+        rest_out: 'text-bg-warning text-dark',
+        rest_in: 'text-bg-info text-dark',
         check_out: 'text-bg-primary',
         unclassified: 'text-bg-secondary',
     };
@@ -329,6 +332,7 @@ document.addEventListener('DOMContentLoaded', () => {
         late: 'border-warning text-warning',
         in_meal: 'border-info text-info',
         meal_exceeded: 'border-danger text-danger',
+        in_rest: 'border-info text-info',
         incomplete: 'border-secondary text-secondary',
         absent: 'border-danger text-danger',
     };
@@ -355,6 +359,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('lblEnPlanta').textContent = dataKpis.in_plant;
         document.getElementById('lblEmpleadosActivos').textContent = dataKpis.active_employees;
         document.getElementById('lblEnComida').textContent = dataKpis.in_meal;
+        document.getElementById('lblEnDescanso').textContent = dataKpis.in_rest;
         document.getElementById('lblRetardosHoy').textContent = dataKpis.late_today;
         document.getElementById('lblMinutosRetardo').textContent = dataKpis.late_today_minutes;
         document.getElementById('lblHorasExtra').textContent = Number(dataKpis.weekly_overtime_hours).toFixed(1);

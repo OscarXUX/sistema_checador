@@ -924,6 +924,8 @@ XML;
     /**
      * En la terminal DS-K1T804AEF el teclado de comidas reporta statusValue=3 (breakIn) al salir a comer
      * y statusValue=4 (breakOut) al regresar de comer; se respeta statusValue cuando está presente.
+     * Las teclas 5 y 6 (overtimeIn / overtimeOut) se usan como salida y regreso de descanso (P10); como en
+     * la comida, el orden real lo decide la hora, no la tecla.
      */
     private function mapAttendanceStatus(?string $status, ?int $statusValue = null): string
     {
@@ -933,6 +935,9 @@ XML;
                 2 => 'check_out',
                 3 => 'break_out',
                 4 => 'break_in',
+                // Teclas 5 y 6 (en la terminal se llaman "horas extra"): se usan para el descanso (P10)
+                5 => 'rest_out',
+                6 => 'rest_in',
                 default => null,
             };
 
@@ -945,6 +950,8 @@ XML;
             'checkIn' => 'check_in',
             'breakOut' => 'break_out',
             'breakIn' => 'break_in',
+            'overtimeIn' => 'rest_out',
+            'overtimeOut' => 'rest_in',
             'checkOut' => 'check_out',
             default => 'unclassified',
         };

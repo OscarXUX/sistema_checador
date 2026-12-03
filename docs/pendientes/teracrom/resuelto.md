@@ -1,6 +1,6 @@
 # Teracrom: resuelto
 
-> Pendientes · actualizado 30/11/2026 · Resueltos y parciales, con cómo se resolvieron.
+> Pendientes · actualizado 02/12/2026 · Resueltos y parciales, con cómo se resolvieron.
 
 ---
 
@@ -8,8 +8,8 @@
 
 | Estado | Cantidad |
 |---|---|
-| ✅ Resuelto | 0 |
-| ⚠️ Parcial | 3 |
+| ✅ Resuelto | 1 |
+| ⚠️ Parcial | 2 |
 | ❌ Sin resolver | 0 |
 
 Detalle y evidencia: `docs/auditorias/2026-11-17/11-15_AUDITORIA_SISTEMA_CHECADOR_VS_GUIA_SEGURIDAD.md`.
@@ -20,17 +20,17 @@ Detalle y evidencia: `docs/auditorias/2026-11-17/11-15_AUDITORIA_SISTEMA_CHECADO
 
 | Prioridad | Pregunta | Explicación | Respuesta / Recomendación | Estado |
 |---|---|---|---|---|
-| 🔴 Alta | **TE-01** · ¿Cómo se registra "por qué sale" una persona? | El pedido lo menciona, pero el sistema solo guarda entrada, comida y salida | Oscar (30/11/2026): el motivo es el tipo de movimiento: entrada, salida, salida a comer, regreso de comer, salida a descanso y regreso de descanso. Falta definir P10–P13 de la propuesta (cómo se distingue el descanso, si cuenta como trabajado y su límite) | ⚠️ Parcial 30/11/2026 |
+| 🔴 Alta | **TE-01** · ¿Cómo se registra "por qué sale" una persona? | El pedido lo menciona, pero el sistema solo guarda entrada, comida y salida | Oscar (30/11/2026): el motivo es el tipo de movimiento. El 02/12/2026 dijo que lo definiéramos nosotros: descanso con las teclas 5 y 6, cuenta como trabajado salvo el excedente, límite por turno y columnas propias | ✅ Resuelto 02/12/2026 |
 | 🟡 Media | **TE-05** · ¿Quiénes usarán el sistema y qué puede hacer cada uno? | Necesario para SE-01 y SE-02 | Propuesta: administración (todo) y consulta (dashboard y kardex) | ⚠️ Parcial 23/11/2026 |
 
-### 2.1 TE-01 · Qué se resolvió y qué falta
+### 2.1 TE-01 · Cómo se resolvió
 
-Hecho: Oscar definió el "por qué sale" como el tipo de movimiento (30/11/2026). Hoy el sistema ya maneja entrada, salida, salida a comer y regreso de comer. Falta: agregar salida y regreso de descanso, para lo que antes hay que contestar P10–P13.
+Oscar definió el "por qué sale" como el tipo de movimiento (30/11/2026) y dejó en nuestras manos las reglas del descanso (02/12/2026). Se programaron con las recomendaciones de P10 a P13.
 
 | Qué | Cómo quedó |
 |---|---|
-| Movimientos | Entrada, salida, salida a comer, regreso de comer, salida a descanso, regreso de descanso |
-| Detalle | Sección 9 de `docs/propuestas/2026-11-22/23-15_propuesta-notas-oscar-perfiles-catalogos-turnos.md` |
+| Movimientos | Entrada, salida, salida a comer, regreso de comer, salida a descanso y regreso de descanso |
+| Detalle | `docs/parches/2026-12-02/18-48_descansos-y-validacion-de-turno.md` |
 
 ### 2.2 TE-05 · Qué se resolvió y qué falta
 

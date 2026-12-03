@@ -253,11 +253,32 @@ class AttendanceCalculatorService
             $mealMinutes = (int) $breakOut->diffInMinutes($breakIn);
         }
 
+        // Descansos (P11 y P12): cuentan como tiempo trabajado; solo se descuenta lo que pasa de lo permitido
+        // (minutos por descanso del turno, y completos los descansos de más)
+        $lstDescansos = $dataMarcas['rests'] ?? [];
+        $restMinutes = 0;
+        $restExceededMinutes = 0;
+        $allowedRestMinutes = $shift?->rest_duration_minutes ?? 15;
+        $maxRests = $shift?->rest_breaks_allowed ?? 2;
+        foreach ($lstDescansos as $index => $dataDescanso) {
+            if ($dataDescanso['in'] === null) {
+                continue;
+            }
+            $minutes = (int) $dataDescanso['out']->diffInMinutes($dataDescanso['in']);
+            $restMinutes += $minutes;
+            $restExceededMinutes += $index < $maxRests ? max(0, $minutes - $allowedRestMinutes) : $minutes;
+        }
+        if ($shift === null) {
+            $restExceededMinutes = 0;
+        }
+        $hasClosedRest = collect($lstDescansos)->contains(fn (array $dataDescanso): bool => $dataDescanso['in'] !== null);
+        $openRest = collect($lstDescansos)->first(fn (array $dataDescanso): bool => $dataDescanso['in'] === null);
+
         $workedMinutes = 0;
         $overtimeMinutes = 0;
         if ($firstCheckIn !== null && $lastCheckOut !== null && $lastCheckOut->greaterThan($firstCheckIn)) {
             $grossMinutes = (int) $firstCheckIn->diffInMinutes($lastCheckOut);
-            $workedMinutes = max(0, $grossMinutes - $mealMinutes);
+            $workedMinutes = max(0, $grossMinutes - $mealMinutes - $restExceededMinutes);
 
             if ($shift !== null) {
                 $ordinaryDaily = $shift->ordinaryDailyMinutes();
@@ -285,19 +306,26 @@ class AttendanceCalculatorService
             lateMinutes: $lateMinutes,
             mealMinutes: $mealMinutes,
             allowedMealMinutes: $shift?->meal_duration_minutes ?? 60,
+            inRest: $openRest !== null && $lastCheckOut === null,
         );
 
         $dataResumen = [
             'first_check_in' => $firstCheckIn,
             'break_out' => $breakOut,
             'break_in' => $breakIn,
+            'rests' => $lstDescansos === [] ? null : array_map(fn (array $dataDescanso): array => [
+                'out' => $dataDescanso['out']->format('Y-m-d H:i:s'),
+                'in' => $dataDescanso['in']?->format('Y-m-d H:i:s'),
+            ], $lstDescansos),
             'last_check_out' => $lastCheckOut,
             'worked_minutes' => $workedMinutes,
             'meal_minutes' => $mealMinutes,
+            'rest_minutes' => $restMinutes,
             'late_minutes' => $lateMinutes,
             'overtime_minutes' => $overtimeMinutes,
             'early_exit_minutes' => $earlyExitMinutes,
             'meal_exceeded_minutes' => $mealExceededMinutes,
+            'rest_exceeded_minutes' => $restExceededMinutes,
             'status' => $status,
             'incidents' => $dataMarcas['incidents'] === [] ? null : $dataMarcas['incidents'],
             'corrected_punches' => $dataMarcas['corrected'],
@@ -309,6 +337,8 @@ class AttendanceCalculatorService
                 $earlyExitMinutes,
                 $breakIn !== null,
                 $mealExceededMinutes,
+                $hasClosedRest && $shift !== null,
+                $restExceededMinutes,
             ),
         ];
 
@@ -333,8 +363,14 @@ class AttendanceCalculatorService
         $shift = $dataContextoTurnos !== null
             ? $this->resolver()->resolveDetailFromContext($employee, $date, $dataContextoTurnos)['shift']
             : $this->resolver()->resolveForEmployeeOnDate($employee, $date);
-        [$windowStart, $windowEnd] = $shift !== null
-            ? $shift->shiftWindowForDate($date)
+        $scheduleShift = $shift;
+        // P1: el empleado que no se valida contra su turno se calcula como si no tuviera turno
+        // (sin ventanas, retardos ni salidas anticipadas); la ventana del día sí usa su horario
+        if ($employee->validate_shift === false) {
+            $shift = null;
+        }
+        [$windowStart, $windowEnd] = $scheduleShift !== null
+            ? $scheduleShift->shiftWindowForDate($date)
             : [$date->startOfDay(), $date->endOfDay()];
 
         /** @var Collection<int, AttendanceLog> $lstChecadas */
@@ -362,7 +398,12 @@ class AttendanceCalculatorService
 
                     return $log;
                 })->values();
-            $dataMarcas = $this->resolveDailyPunchSlots($lstUsables, null, $date, $isActiveShiftWindow);
+            $isRest = fn (AttendanceLog $log): bool => in_array($log->event_type, [AttendanceLog::EVENT_REST_OUT, AttendanceLog::EVENT_REST_IN], true);
+            $dataMarcas = $this->resolveDailyPunchSlots($lstUsables->reject($isRest)->values(), null, $date, $isActiveShiftWindow);
+            $dataMarcas['rests'] = array_map(
+                fn (array $lstPar): array => ['out' => CarbonImmutable::instance($lstPar[0]->punched_at), 'in' => $lstPar[1] !== null ? CarbonImmutable::instance($lstPar[1]->punched_at) : null],
+                PunchClassifier::pairRests($lstUsables->filter($isRest)->values()->all()),
+            );
             $dataMarcas['incidents'] = [];
             $dataMarcas['roles'] = [];
             $dataMarcas['corrected'] = $lstChecadas->filter(fn (AttendanceLog $log): bool => $log->correction !== null)->count();
@@ -736,6 +777,7 @@ class AttendanceCalculatorService
         int $lateMinutes,
         int $mealMinutes,
         int $allowedMealMinutes,
+        bool $inRest = false,
     ): string {
         if ($logsCount === 0) {
             return DailySummary::STATUS_ABSENT;
@@ -752,6 +794,11 @@ class AttendanceCalculatorService
             }
 
             return DailySummary::STATUS_INCOMPLETE;
+        }
+
+        // En descanso ahora mismo (salió con la tecla de descanso y no ha regresado)
+        if ($inRest && $isActiveShiftWindow) {
+            return DailySummary::STATUS_IN_REST;
         }
 
         if ($firstCheckIn === null || (! $isActiveShiftWindow && $lastCheckOut === null)) {

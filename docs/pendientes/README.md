@@ -1,6 +1,6 @@
 # Pendientes del sistema checador
 
-> Índice · actualizado 30/11/2026 · Todo lo que falta, por apartado.
+> Índice · actualizado 02/12/2026 · Todo lo que falta, por apartado.
 
 ---
 
@@ -24,7 +24,7 @@ Cada carpeta tiene `pendientes.md` (todo), `resuelto.md` (resueltos y parciales 
 |---|---|---|---|---|
 | `seguridad/` | 13 | 1 | 1 | 0 |
 | `optimizacion/` | 7 | 2 | 0 | 0 |
-| `teracrom/` | 0 | 3 | 5 | 2 |
+| `teracrom/` | 1 | 2 | 5 | 1 |
 
 Origen: `docs/auditorias/2026-11-17/11-15_AUDITORIA_SISTEMA_CHECADOR_VS_GUIA_SEGURIDAD.md`.
 

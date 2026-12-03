@@ -16,7 +16,8 @@ use Illuminate\Support\Collection;
  * Reglas, en este orden:
  * 0. Una corrección manual manda: "No cuenta" la quita y un tipo la fija (gana a las ventanas).
  * 1. Una checada a menos de N minutos de la anterior (N = repeat_threshold_minutes del turno) es repetida y se ignora.
- * 2. Teclas de comida del reloj (break_out / break_in) cuentan como comida.
+ * 2. Teclas de comida del reloj (break_out / break_in) cuentan como comida y las de descanso
+ *    (rest_out / rest_in, teclas 5 y 6) como descanso; en los dos casos se emparejan por hora.
  * 3. Dentro de la ventana de entrada es entrada; dentro de la de salida, salida.
  * 4. Entre las dos ventanas: la tecla de salida cuenta como salida; si aún no hay entrada es una
  *    llegada tarde (entrada); si no, es comida.
@@ -39,6 +40,10 @@ class PunchClassifier
 
     public const INCIDENT_EXTRA_MEAL = 'comida_extra';
 
+    public const INCIDENT_EXTRA_REST = 'descanso_de_mas';
+
+    public const INCIDENT_REST_NOT_CLOSED = 'descanso_sin_regreso';
+
     public const INCIDENT_LABELS = [
         self::INCIDENT_REPEATED => 'Checada repetida',
         self::INCIDENT_EXTRA_ENTRY => 'Entrada repetida',
@@ -46,6 +51,8 @@ class PunchClassifier
         self::INCIDENT_EXIT_WITHOUT_ENTRY => 'Salida sin entrada',
         self::INCIDENT_OUT_OF_WINDOW => 'Fuera de ventana de horario',
         self::INCIDENT_EXTRA_MEAL => 'Checada de comida de más',
+        self::INCIDENT_EXTRA_REST => 'Descanso de más',
+        self::INCIDENT_REST_NOT_CLOSED => 'Descanso sin regreso',
     ];
 
     /** Qué fue cada checada (para la pantalla de corrección) */
@@ -53,13 +60,15 @@ class PunchClassifier
         AttendanceLog::EVENT_CHECK_IN => 'Entrada',
         AttendanceLog::EVENT_BREAK_OUT => 'Salida a comer',
         AttendanceLog::EVENT_BREAK_IN => 'Regreso de comer',
+        AttendanceLog::EVENT_REST_OUT => 'Salida a descanso',
+        AttendanceLog::EVENT_REST_IN => 'Regreso de descanso',
         AttendanceLog::EVENT_CHECK_OUT => 'Salida',
         'not_counted' => 'No cuenta',
     ];
 
     /**
      * @param  Collection<int, AttendanceLog>  $lstChecadas  ordenadas por hora (con la relación correction cargada si existe)
-     * @return array{check_in: ?CarbonImmutable, break_out: ?CarbonImmutable, break_in: ?CarbonImmutable, check_out: ?CarbonImmutable, incidents: list<array{code: string, at: string}>, roles: array<int, string>, corrected: int}
+     * @return array{check_in: ?CarbonImmutable, break_out: ?CarbonImmutable, break_in: ?CarbonImmutable, check_out: ?CarbonImmutable, rests: list<array{out: CarbonImmutable, in: ?CarbonImmutable}>, incidents: list<array{code: string, at: string}>, roles: array<int, string>, corrected: int}
      */
     public function classify(Collection $lstChecadas, WorkShift $shift, CarbonImmutable $workDate, bool $isActiveShiftWindow): array
     {
@@ -78,6 +87,7 @@ class PunchClassifier
         $lstEntradas = [];
         $lstSalidas = [];
         $lstComidas = [];
+        $lstDescansos = [];
         $dataFijas = [AttendanceLog::EVENT_CHECK_IN => [], AttendanceLog::EVENT_CHECK_OUT => []];
         $corrected = 0;
         $previous = null;
@@ -95,6 +105,8 @@ class PunchClassifier
                     $dataRoles[$dataChecada['id']] = 'not_counted';
                 } elseif (isset($dataFijas[$type])) {
                     $dataFijas[$type][] = $dataChecada;
+                } elseif ($type === AttendanceLog::EVENT_REST_OUT || $type === AttendanceLog::EVENT_REST_IN) {
+                    $lstDescansos[] = $dataChecada;
                 } else {
                     $lstComidas[] = $dataChecada;
                 }
@@ -115,6 +127,8 @@ class PunchClassifier
             // 2 a 5. Clasificación por ventana
             if ($key === AttendanceLog::EVENT_BREAK_OUT || $key === AttendanceLog::EVENT_BREAK_IN) {
                 $lstComidas[] = $dataChecada;
+            } elseif ($key === AttendanceLog::EVENT_REST_OUT || $key === AttendanceLog::EVENT_REST_IN) {
+                $lstDescansos[] = $dataChecada;
             } elseif ($at->betweenIncluded($entryStart, $entryEnd)) {
                 $lstEntradas[] = $dataChecada;
             } elseif ($at->betweenIncluded($exitStart, $exitEnd)) {
@@ -180,6 +194,25 @@ class PunchClassifier
             $note(self::INCIDENT_EXTRA_MEAL, $dataChecada);
         }
 
+        // Descansos (P10 a P13): pares salida/regreso por hora; los que pasan del máximo del turno son incidencia
+        usort($lstDescansos, fn (array $a, array $b): int => $a['at'] <=> $b['at']);
+        $lstPares = self::pairRests($lstDescansos);
+        $maxRests = max(0, (int) ($shift->rest_breaks_allowed ?? 2));
+        $lstDescansosFinal = [];
+        foreach ($lstPares as $index => [$restOut, $restIn]) {
+            if ($restIn === null && ! $isActiveShiftWindow) {
+                $lstIncidencias[] = ['code' => self::INCIDENT_REST_NOT_CLOSED, 'at' => $restOut['at']->format('Y-m-d H:i:s')];
+            }
+            if ($index >= $maxRests) {
+                $lstIncidencias[] = ['code' => self::INCIDENT_EXTRA_REST, 'at' => $restOut['at']->format('Y-m-d H:i:s')];
+            }
+            $dataRoles[$restOut['id']] = AttendanceLog::EVENT_REST_OUT;
+            if ($restIn !== null) {
+                $dataRoles[$restIn['id']] = AttendanceLog::EVENT_REST_IN;
+            }
+            $lstDescansosFinal[] = ['out' => $restOut['at'], 'in' => $restIn['at'] ?? null];
+        }
+
         if ($checkOut !== null && $checkIn === null) {
             $lstIncidencias[] = ['code' => self::INCIDENT_EXIT_WITHOUT_ENTRY, 'at' => $checkOut['at']->format('Y-m-d H:i:s')];
         }
@@ -202,9 +235,28 @@ class PunchClassifier
             'break_out' => $breakOut['at'] ?? null,
             'break_in' => $breakIn['at'] ?? null,
             'check_out' => $checkOut['at'] ?? null,
+            'rests' => $lstDescansosFinal,
             'incidents' => $lstIncidencias,
             'roles' => $dataRoles,
             'corrected' => $corrected,
         ];
+    }
+
+    /**
+     * Empareja checadas de descanso ordenadas por hora: 1a con 2a, 3a con 4a... La última queda abierta si sobra.
+     *
+     * @template T
+     *
+     * @param  list<T>  $lstDescansos
+     * @return list<array{0: T, 1: T|null}>
+     */
+    public static function pairRests(array $lstDescansos): array
+    {
+        $lstPares = [];
+        foreach (array_chunk($lstDescansos, 2) as $lstPar) {
+            $lstPares[] = [$lstPar[0], $lstPar[1] ?? null];
+        }
+
+        return $lstPares;
     }
 }

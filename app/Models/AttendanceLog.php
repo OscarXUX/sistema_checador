@@ -21,6 +21,10 @@ class AttendanceLog extends Model
 
     public const EVENT_BREAK_IN = 'break_in';
 
+    public const EVENT_REST_OUT = 'rest_out';
+
+    public const EVENT_REST_IN = 'rest_in';
+
     public const EVENT_CHECK_OUT = 'check_out';
 
     public const EVENT_UNCLASSIFIED = 'unclassified';
@@ -29,6 +33,8 @@ class AttendanceLog extends Model
         self::EVENT_CHECK_IN,
         self::EVENT_BREAK_OUT,
         self::EVENT_BREAK_IN,
+        self::EVENT_REST_OUT,
+        self::EVENT_REST_IN,
         self::EVENT_CHECK_OUT,
         self::EVENT_UNCLASSIFIED,
     ];
@@ -84,6 +90,8 @@ class AttendanceLog extends Model
             self::EVENT_CHECK_IN => 'Entrada',
             self::EVENT_BREAK_OUT => 'Salida a Comida',
             self::EVENT_BREAK_IN => 'Regreso de Comida',
+            self::EVENT_REST_OUT => 'Salida a Descanso',
+            self::EVENT_REST_IN => 'Regreso de Descanso',
             self::EVENT_CHECK_OUT => 'Salida',
             default => 'Sin Clasificar',
         };

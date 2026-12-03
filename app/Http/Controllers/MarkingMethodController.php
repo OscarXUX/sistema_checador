@@ -104,9 +104,8 @@ class MarkingMethodController extends Controller
 
         if ($wantsEnabled && $markingMethod->isBlockedByPrivacyNotice()) {
             $message = sprintf(
-                'El medio "%s" es biométrico y espera el aviso de privacidad (%s) antes de poder habilitarse.',
+                'El medio "%s" es biométrico: se habilita cuando se firme el consentimiento del aviso de privacidad.',
                 $markingMethod->name,
-                $markingMethod->privacy_notice_code ?? 'TE-02'
             );
 
             if ($request->expectsJson()) {

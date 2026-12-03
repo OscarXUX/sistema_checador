@@ -1,6 +1,6 @@
 # Sistema checador: control de entradas y salidas con terminal Hikvision
 
-> Referencia · actualizado 30/11/2026 · Para quien se integra al proyecto.
+> Referencia · actualizado 02/12/2026 · Para quien se integra al proyecto.
 
 ---
 
@@ -126,7 +126,8 @@ tests/                                          95 pruebas (Feature y Unit)
 | Dashboard con indicadores y gráficas | ✅ Implementado |
 | Kardex con filtros y exportación a Excel | ✅ Implementado |
 | Alta de empleados en la terminal y captura remota de huella | ✅ Implementado, sin probar con el aparato |
-| Mostrar **por qué** sale una persona | ❌ No existe; falta definirlo (TE-01) |
+| Mostrar **por qué** sale una persona | ✅ Tipo de movimiento: entrada, comida, descanso (teclas 5 y 6) y salida (TE-01). Falta probar las teclas en la terminal |
+| Validar o no a un empleado contra su turno | ✅ Interruptor en la ficha (P1) |
 | Perfiles y permisos con estructura de tickets | ✅ Implementado (SE-02) |
 | Catálogos de departamentos y puestos; campos obligatorios configurables | ✅ Implementado (notas 15 y 17) |
 | Clasificación por hora, checadas repetidas o fuera de orden y tipos de evento | ✅ Implementado (paquete 3) |
@@ -160,6 +161,7 @@ tests/                                          95 pruebas (Feature y Unit)
 | 23/11/2026 | Perfiles y permisos con la estructura del sistema de tickets; "perfil" para usuarios y "puesto" para empleados | Oscar y Danny | Pedido de Oscar; P3 de la propuesta (SE-02) |
 | 23/11/2026 | Checadas clasificadas por ventanas de horario de cada turno; las que no cuentan quedan como incidencia sin tocar la bitácora | Oscar y Danny | Notas 3 y 6, P6 |
 | 23/11/2026 | Catálogo de tipos de evento definido por nosotros, medido en minutos | Oscar y Danny | Nota 4, P7 |
+| 02/12/2026 | Descanso con teclas 5 y 6; cuenta como trabajado salvo el excedente; límite por turno (2 de 15 por omisión) | Danny, a pedido de Oscar | Recomendaciones de P10 a P13 |
 
 ---
 

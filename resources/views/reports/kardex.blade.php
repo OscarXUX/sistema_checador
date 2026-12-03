@@ -306,6 +306,8 @@ document.addEventListener('DOMContentLoaded', () => {
             { binding: 'break_in', header: 'Reg. Comida', width: 105, cssClass: 'font-mono-tabular' },
             { binding: 'last_check_out', header: 'Salida', width: 95, cssClass: 'font-mono-tabular' },
             { binding: 'meal_minutes', header: 'Comida (m)', width: 100, format: 'n0', aggregate: wjCore.Aggregate.Sum, cssClass: 'font-mono-tabular' },
+            { binding: 'rests_label', header: 'Descansos', width: 150, cssClass: 'font-mono-tabular' },
+            { binding: 'rest_minutes', header: 'Descanso (m)', width: 105, format: 'n0', aggregate: wjCore.Aggregate.Sum, cssClass: 'font-mono-tabular' },
             { binding: 'late_minutes', header: 'Retardo (m)', width: 100, format: 'n0', aggregate: wjCore.Aggregate.Sum, cssClass: 'font-mono-tabular' },
             { binding: 'ordinary_hours', header: 'Ord. (hrs)', width: 95, format: 'n2', aggregate: wjCore.Aggregate.Sum, cssClass: 'font-mono-tabular' },
             { binding: 'overtime_hours', header: 'Extra (hrs)', width: 95, format: 'n2', aggregate: wjCore.Aggregate.Sum, cssClass: 'font-mono-tabular' },
@@ -328,6 +330,7 @@ document.addEventListener('DOMContentLoaded', () => {
         late: 'border-warning text-warning',
         in_meal: 'border-info text-info',
         meal_exceeded: 'border-danger text-danger',
+        in_rest: 'border-info text-info',
         incomplete: 'border-secondary text-secondary',
         absent: 'border-danger text-danger',
     };
@@ -495,7 +498,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const lstEncabezados = [
             'ID Reloj', 'Empleado', 'RFC', 'CURP', 'NSS', 'Departamento',
             'Turno', 'Fecha', 'Entrada', 'Salida Comida', 'Regreso Comida',
-            'Salida', 'Comida (min)', 'Retardo (min)', 'Horas Ordinarias',
+            'Salida', 'Comida (min)', 'Descansos', 'Descanso (min)', 'Retardo (min)', 'Horas Ordinarias',
             'Horas Extra', 'Horas Totales', 'Estatus Fiscal', 'Eventos', 'Incidencias',
         ];
 
@@ -517,6 +520,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 r.break_in,
                 r.last_check_out,
                 r.meal_minutes,
+                r.rests_label,
+                r.rest_minutes,
                 r.late_minutes,
                 r.ordinary_hours,
                 r.overtime_hours,

@@ -27,6 +27,7 @@ class Employee extends Model
         'department',
         'position',
         'work_shift_id',
+        'validate_shift',
         'is_active',
         'fingerprint_enrolled',
         'card_no',
@@ -39,6 +40,7 @@ class Employee extends Model
     {
         return [
             'work_shift_id' => 'integer',
+            'validate_shift' => 'boolean',
             'is_active' => 'boolean',
             'fingerprint_enrolled' => 'boolean',
             'card_enrolled' => 'boolean',

@@ -19,7 +19,7 @@ use Illuminate\View\View;
 class WorkShiftController extends Controller
 {
     private const AUDITED_FIELDS = [
-        'name', 'entry_time', 'exit_time', 'meal_duration_minutes', 'tolerance_minutes', 'max_weekly_hours',
+        'name', 'entry_time', 'exit_time', 'meal_duration_minutes', 'rest_breaks_allowed', 'rest_duration_minutes', 'tolerance_minutes', 'max_weekly_hours',
     ];
 
     private const VALID_TABS = ['turnos', 'rotaciones', 'asignaciones', 'excepciones'];
@@ -118,7 +118,7 @@ class WorkShiftController extends Controller
             // Cambiar horarios o tolerancia cambia retardos y horas extra: queda registrado y recalcula resúmenes
             $this->audit->record('shift.updated', $shift, "Cambio en el turno {$shift->name}", $old, $new);
 
-            if (array_intersect(array_keys($new), ['entry_time', 'exit_time', 'meal_duration_minutes', 'tolerance_minutes', 'max_weekly_hours']) !== []) {
+            if (array_intersect(array_keys($new), ['entry_time', 'exit_time', 'meal_duration_minutes', 'rest_breaks_allowed', 'rest_duration_minutes', 'tolerance_minutes', 'max_weekly_hours']) !== []) {
                 $calculator->recalculateAllForShift($shift);
             }
         }
@@ -138,6 +138,8 @@ class WorkShiftController extends Controller
             'entry_time' => ['required', 'date_format:H:i'],
             'exit_time' => ['required', 'date_format:H:i'],
             'meal_duration_minutes' => ['required', 'integer', 'min:15', 'max:180'],
+            'rest_breaks_allowed' => ['sometimes', 'integer', 'min:0', 'max:6'],
+            'rest_duration_minutes' => ['sometimes', 'integer', 'min:5', 'max:60'],
             'tolerance_minutes' => ['required', 'integer', 'min:0', 'max:60'],
             'max_weekly_hours' => ['required', 'integer', 'min:20', 'max:60'],
         ]);

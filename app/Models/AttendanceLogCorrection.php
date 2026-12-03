@@ -16,6 +16,8 @@ class AttendanceLogCorrection extends Model
         AttendanceLog::EVENT_CHECK_IN => 'Entrada',
         AttendanceLog::EVENT_BREAK_OUT => 'Salida a comer',
         AttendanceLog::EVENT_BREAK_IN => 'Regreso de comer',
+        AttendanceLog::EVENT_REST_OUT => 'Salida a descanso',
+        AttendanceLog::EVENT_REST_IN => 'Regreso de descanso',
         AttendanceLog::EVENT_CHECK_OUT => 'Salida',
         self::TYPE_IGNORE => 'No cuenta',
     ];

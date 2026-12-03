@@ -20,6 +20,8 @@ class WorkShift extends Model
         'entry_time',
         'exit_time',
         'meal_duration_minutes',
+        'rest_breaks_allowed',
+        'rest_duration_minutes',
         'tolerance_minutes',
         'max_weekly_hours',
         'entry_window_start',
@@ -38,6 +40,8 @@ class WorkShift extends Model
     {
         return [
             'meal_duration_minutes' => 'integer',
+            'rest_breaks_allowed' => 'integer',
+            'rest_duration_minutes' => 'integer',
             'tolerance_minutes' => 'integer',
             'max_weekly_hours' => 'integer',
             'repeat_threshold_minutes' => 'integer',

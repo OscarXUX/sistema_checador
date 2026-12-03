@@ -312,7 +312,9 @@ class HikvisionSyncAndCalculatorTest extends TestCase
         $this->assertSame('14:32:41', $summary1->break_out?->format('H:i:s'));
         $this->assertSame('14:45:29', $summary1->break_in?->format('H:i:s'));
 
-        // Empleado 2 hoy con check_in y una sola marca break_in huérfana -> promovida a break_out (En Comida)
+        // Empleado 2 hoy con check_in y una sola marca break_in huérfana -> promovida a break_out (En Comida).
+        // A mediodía, para que la jornada siga abierta sin importar la hora en que corran las pruebas
+        $this->travelTo(now()->setTime(12, 0));
         $now = now();
         AttendanceLog::create([
             'employee_id' => $emp2->id,

@@ -7,7 +7,7 @@ use App\Models\DailySummary;
 use Illuminate\Support\Collection;
 
 /**
- * Asigna el tipo de evento del catálogo (nota 4) a la entrada, la salida y la comida de un resumen
+ * Asigna el tipo de evento del catálogo (nota 4) a la entrada, la salida, la comida y el descanso de un resumen
  * diario según sus minutos. Si se edita el catálogo, reclassifyAll() lo vuelve a aplicar sin
  * recalcular checadas.
  */
@@ -30,14 +30,15 @@ class EventTypeClassifier
     }
 
     /**
-     * @return array{entry_event_type_id: ?int, exit_event_type_id: ?int, meal_event_type_id: ?int}
+     * @return array{entry_event_type_id: ?int, exit_event_type_id: ?int, meal_event_type_id: ?int, rest_event_type_id: ?int}
      */
-    public function idsFor(bool $hasEntry, int $lateMinutes, bool $hasExit, int $earlyExitMinutes, bool $hasMeal, int $mealExceededMinutes): array
+    public function idsFor(bool $hasEntry, int $lateMinutes, bool $hasExit, int $earlyExitMinutes, bool $hasMeal, int $mealExceededMinutes, bool $hasRest = false, int $restExceededMinutes = 0): array
     {
         return [
             'entry_event_type_id' => $hasEntry ? $this->match('entrada', $lateMinutes)?->id : null,
             'exit_event_type_id' => $hasExit ? $this->match('salida', $earlyExitMinutes)?->id : null,
             'meal_event_type_id' => $hasMeal ? $this->match('comida', $mealExceededMinutes)?->id : null,
+            'rest_event_type_id' => $hasRest ? $this->match('descanso', $restExceededMinutes)?->id : null,
         ];
     }
 
@@ -50,7 +51,7 @@ class EventTypeClassifier
         $count = 0;
 
         DailySummary::query()
-            ->where(fn ($q) => $q->whereNotNull('first_check_in')->orWhereNotNull('last_check_out')->orWhereNotNull('break_in'))
+            ->where(fn ($q) => $q->whereNotNull('first_check_in')->orWhereNotNull('last_check_out')->orWhereNotNull('break_in')->orWhereNotNull('rests'))
             ->chunkById(500, function (Collection $lstResumenes) use (&$count): void {
                 foreach ($lstResumenes as $summary) {
                     $dataIds = $this->idsFor(
@@ -60,6 +61,8 @@ class EventTypeClassifier
                         (int) $summary->early_exit_minutes,
                         $summary->break_in !== null,
                         (int) $summary->meal_exceeded_minutes,
+                        collect($summary->rests ?? [])->contains(fn (array $rest): bool => ($rest['in'] ?? null) !== null),
+                        (int) $summary->rest_exceeded_minutes,
                     );
                     $summary->forceFill($dataIds);
                     if ($summary->isDirty()) {

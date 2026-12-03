@@ -50,6 +50,9 @@ class KardexExcelExportService
         'R' => ['Estatus Fiscal', 18],
         'S' => ['Eventos', 32],
         'T' => ['Incidencias', 36],
+        // Descansos (P13), al final para no mover las columnas que ya se usan
+        'U' => ['Descansos', 24],
+        'V' => ['Descanso (min)', 15],
     ];
 
     /**
@@ -113,6 +116,7 @@ class KardexExcelExportService
             'entryEventType',
             'exitEventType',
             'mealEventType',
+            'restEventType',
         ])
             ->whereBetween('work_date', [$startDay->toDateString(), $endDay->toDateString()])
             ->whereHas('employee', function ($q) use ($departmentFilter, $employeeId): void {
@@ -175,7 +179,7 @@ class KardexExcelExportService
             $sheet->getColumnDimension($col)->setWidth($width);
         }
 
-        $sheet->getStyle('A1:T1')->applyFromArray([
+        $sheet->getStyle('A1:V1')->applyFromArray([
             'font' => [
                 'bold' => true,
                 'color' => ['argb' => 'FFF8FAFC'],
@@ -215,6 +219,7 @@ class KardexExcelExportService
                 $dept = (string) ($emp?->department ?? '-');
 
                 $totalMealMinutes = 0;
+                $totalRestMinutes = 0;
                 $totalLateMinutes = 0;
                 $totalOrdinaryMinutes = 0;
                 $totalOvertimeMinutes = 0;
@@ -228,7 +233,7 @@ class KardexExcelExportService
                         : $emp?->workShift;
                     $shiftName = (string) ($resolvedShift?->name ?? $emp?->workShift?->name ?? '-');
                     $ordinaryMinutes = max(0, $summary->worked_minutes - $summary->overtime_minutes);
-                    $eventsLabel = collect([$summary->entryEventType, $summary->mealEventType, $summary->exitEventType])
+                    $eventsLabel = collect([$summary->entryEventType, $summary->mealEventType, $summary->restEventType, $summary->exitEventType])
                         ->filter()
                         ->pluck('name')
                         ->implode(', ');
@@ -238,6 +243,7 @@ class KardexExcelExportService
                         ->implode('; ');
 
                     $totalMealMinutes += $summary->meal_minutes;
+                    $totalRestMinutes += $summary->rest_minutes;
                     $totalLateMinutes += $summary->late_minutes;
                     $totalOrdinaryMinutes += $ordinaryMinutes;
                     $totalOvertimeMinutes += $summary->overtime_minutes;
@@ -277,6 +283,8 @@ class KardexExcelExportService
                     $this->writeStringCell($sheet, "R{$row}", DailySummary::statusLabel($summary->status));
                     $this->writeStringCell($sheet, "S{$row}", $eventsLabel);
                     $this->writeStringCell($sheet, "T{$row}", $incidentsLabel);
+                    $this->writeStringCell($sheet, "U{$row}", $summary->restsLabel() !== '' ? $summary->restsLabel() : '--:--');
+                    $sheet->setCellValueExplicit("V{$row}", (int) $summary->rest_minutes, DataType::TYPE_NUMERIC);
 
                     $row++;
                 }
@@ -296,10 +304,12 @@ class KardexExcelExportService
                 $this->writeStringCell($sheet, "R{$row}", "{$daysCount} días");
                 $this->writeStringCell($sheet, "S{$row}", '');
                 $this->writeStringCell($sheet, "T{$row}", $totalIncidents === 1 ? '1 incidencia' : "{$totalIncidents} incidencias");
+                $this->writeStringCell($sheet, "U{$row}", '');
+                $sheet->setCellValueExplicit("V{$row}", $totalRestMinutes, DataType::TYPE_NUMERIC);
 
                 $sheet->getStyle("M{$row}:N{$row}")->getNumberFormat()->setFormatCode('0');
                 $sheet->getStyle("O{$row}:Q{$row}")->getNumberFormat()->setFormatCode('0.00');
-                $sheet->getStyle("A{$row}:T{$row}")->applyFromArray([
+                $sheet->getStyle("A{$row}:V{$row}")->applyFromArray([
                     'font' => [
                         'bold' => true,
                         'color' => ['argb' => 'FF0F172A'],
@@ -319,7 +329,7 @@ class KardexExcelExportService
         }
 
         $lastRow = max(1, $row - 1);
-        $sheet->setAutoFilter("A1:T{$lastRow}");
+        $sheet->setAutoFilter("A1:V{$lastRow}");
     }
 
     private function writeStringCell(Worksheet $sheet, string $coordinate, string $value): void

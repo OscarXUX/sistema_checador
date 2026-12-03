@@ -39,6 +39,11 @@ abstract class EmployeeFormRequest extends FormRequest
             'nss' => $this->filled('nss') ? str_replace([' ', '-'], '', trim((string) $this->input('nss'))) : null,
             'is_active' => $this->boolean('is_active', $this->defaultActiveValue()),
         ]);
+
+        // P1: si no llega, el empleado se valida contra su turno
+        if ($this->has('validate_shift')) {
+            $this->merge(['validate_shift' => $this->boolean('validate_shift')]);
+        }
     }
 
     abstract protected function defaultActiveValue(): bool;
@@ -71,6 +76,7 @@ abstract class EmployeeFormRequest extends FormRequest
             'position' => ['required', 'string', 'max:100', $this->catalogRule(\App\Models\Position::class, 'position', 'puesto')],
             'work_shift_id' => ['required', 'integer', 'exists:work_shifts,id'],
             'is_active' => ['boolean'],
+            'validate_shift' => ['sometimes', 'boolean'],
         ];
 
         // Nota 17: campos opcionales que el administrador volvió obligatorios (solo si quien captura puede verlos)

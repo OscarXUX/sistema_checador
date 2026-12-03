@@ -11,7 +11,7 @@
             <h2 class="h6 fw-semibold mb-1">Catálogo "Medios de Marcaje"</h2>
             <small class="text-secondary">
                 Terminal configurada: <span class="font-mono-tabular text-info">{{ $deviceIp }}</span>.
-                El PIN nunca se guarda en la base de datos y el reconocimiento facial requiere el aviso de privacidad <strong>TE-02</strong>.
+                El PIN nunca se guarda en la base de datos y el reconocimiento facial se habilita hasta que se firme el consentimiento del aviso de privacidad.
             </small>
         </div>
 
@@ -78,7 +78,7 @@
                         @if($blockedByPrivacy)
                             <div class="alert alert-warning py-2 small mb-0" role="note">
                                 <i class="bi bi-shield-lock-fill me-1" aria-hidden="true"></i>
-                                En espera del aviso de privacidad biométrico <strong>{{ $method->privacy_notice_code }}</strong>. No puede activarse ni enrolarse rostro hasta contar con dicho aviso.
+                                Es un dato biométrico: no puede activarse ni darse de alta hasta que se firme el consentimiento del aviso de privacidad.
                             </div>
                         @elseif($method->code === 'pin')
                             <div class="small text-secondary">
@@ -105,7 +105,7 @@
 
                         @if($blockedByPrivacy)
                             <button type="button" class="btn btn-outline-warning btn-sm" disabled>
-                                Bloqueado ({{ $method->privacy_notice_code }})
+                                Bloqueado (aviso de privacidad)
                             </button>
                         @else
                             @can('medios.administrar')

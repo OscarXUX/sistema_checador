@@ -74,8 +74,17 @@ class DashboardController extends Controller
             fn (DailySummary $summary): bool => $summary->work_date?->toDateString() === $todayStr
         );
 
-        // Empleados actualmente dentro de planta (entraron, no han salido ni están en comida activa)
-        $inPlantCount = $lstResumenesEnCurso->filter(function (DailySummary $summary): bool {
+        // Empleados en descanso ahora (P10 a P13): salieron con la tecla de descanso y no han regresado
+        $isInRest = fn (DailySummary $summary): bool => $summary->last_check_out === null
+            && collect($summary->rests ?? [])->contains(fn (array $rest): bool => ($rest['in'] ?? null) === null);
+        $inRestCount = $lstResumenesEnCurso->filter($isInRest)->count();
+
+        // Empleados actualmente dentro de planta (entraron, no han salido ni están en comida o descanso)
+        $inPlantCount = $lstResumenesEnCurso->filter(function (DailySummary $summary) use ($isInRest): bool {
+            if ($isInRest($summary)) {
+                return false;
+            }
+
             $inActiveMeal = $summary->break_out !== null
                 && $summary->break_in === null
                 && $summary->last_check_out === null;
@@ -242,6 +251,7 @@ class DashboardController extends Controller
                 'active_employees' => $activeEmployeesCount,
                 'in_plant' => $inPlantCount,
                 'in_meal' => $lstEnComida->count(),
+                'in_rest' => $inRestCount,
                 'meal_exceeded_count' => count($lstAvisosComida),
                 'meal_alerts' => $lstAvisosComida,
                 'incidents_today' => $lstIncidencias->count(),
