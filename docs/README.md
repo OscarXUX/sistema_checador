@@ -1,6 +1,6 @@
 # Documentación del sistema checador
 
-> Índice · actualizado 30/11/2026 · Cómo está organizada la carpeta.
+> Índice · actualizado 03/12/2026 · Cómo está organizada la carpeta.
 
 ---
 
@@ -45,8 +45,11 @@ docs/
 │   ├── 2026-11-30/
 │   │   ├── 11-10_actualizar-symfony-avisos-de-seguridad.md
 │   │   └── 11-45_catalogos-bitacora-campos-y-refresco.md
-│   └── 2026-12-02/
-│       └── 18-48_descansos-y-validacion-de-turno.md
+│   ├── 2026-12-02/
+│   │   ├── 18-48_descansos-y-validacion-de-turno.md
+│   │   └── 22-35_seguridad-laravel-departamentos-turnos-y-accesibilidad.md
+│   └── 2026-12-03/
+│       └── 08-15_sidebar-contraste-y-modo-claro.md
 ├── despliegue/
 │   └── 2026-11-22/
 │       └── 20-00_GUIA_DESPLIEGUE_PRODUCCION.md

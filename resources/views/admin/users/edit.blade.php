@@ -18,11 +18,11 @@
 
             <div class="mb-3">
                 <label for="txtNombre" class="form-label">Nombre</label>
-                <input id="txtNombre" name="name" type="text" class="form-control" maxlength="255" value="{{ old('name', $user->name) }}" required>
+                <input id="txtNombre" name="name" type="text" class="form-control" maxlength="255" value="{{ old('name', $user->name) }}" autocomplete="name" required>
             </div>
             <div class="mb-3">
                 <label for="txtCorreo" class="form-label">Correo</label>
-                <input id="txtCorreo" name="email" type="email" class="form-control" maxlength="255" value="{{ old('email', $user->email) }}" required>
+                <input id="txtCorreo" name="email" type="email" inputmode="email" class="form-control" maxlength="255" value="{{ old('email', $user->email) }}" autocomplete="email" required>
             </div>
             <div class="mb-3">
                 <label for="cbPerfil" class="form-label">Perfil</label>

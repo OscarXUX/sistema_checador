@@ -9,9 +9,9 @@
     <section class="col-12 {{ auth()->user()->can('catalogos.administrar') ? 'col-xl-8' : '' }}">
         <div class="surface-card p-3 p-md-4">
             <p class="text-secondary small">Un {{ $singular }} con empleados no se puede eliminar: desactívalo y deja de aparecer en el formulario (los empleados lo conservan).</p>
-            <div tabindex="0" role="region" aria-labelledby="lblCatalogo" class="table-responsive">
+            <div tabindex="0" role="region" aria-labelledby="lblCatalogo" class="table-responsive catalog-table-wrapper">
                 <h2 id="lblCatalogo" class="visually-hidden">{{ $titulo }}</h2>
-                <table id="gridCatalogo" class="table table-dark align-middle mb-0">
+                <table id="gridCatalogo" class="table table-dark align-middle mb-0 catalog-table">
                     <thead>
                         <tr class="text-secondary small text-uppercase">
                             <th scope="col">Nombre</th>
@@ -30,12 +30,12 @@
                                     <label for="txtNombre{{ $registro->id }}" class="visually-hidden">Nombre</label>
                                     <input id="txtNombre{{ $registro->id }}" form="{{ $idFormulario }}" name="name" type="text" class="form-control form-control-sm" maxlength="100" value="{{ $registro->name }}" required @cannot('catalogos.administrar') disabled @endcannot>
                                 </th>
-                                <td>
+                                <td data-label="Descripción">
                                     <label for="txtDescripcion{{ $registro->id }}" class="visually-hidden">Descripción</label>
                                     <input id="txtDescripcion{{ $registro->id }}" form="{{ $idFormulario }}" name="description" type="text" class="form-control form-control-sm" maxlength="255" value="{{ $registro->description }}" @cannot('catalogos.administrar') disabled @endcannot>
                                 </td>
-                                <td class="font-mono-tabular">{{ $totalEmpleados }}</td>
-                                <td>
+                                <td data-label="Empleados" class="font-mono-tabular">{{ $totalEmpleados }}</td>
+                                <td data-label="Activo">
                                     <input form="{{ $idFormulario }}" type="hidden" name="is_active" value="0">
                                     <div class="form-check form-switch mb-0">
                                         <input id="ckActivo{{ $registro->id }}" form="{{ $idFormulario }}" name="is_active" type="checkbox" class="form-check-input" value="1" @checked($registro->is_active) @cannot('catalogos.administrar') disabled @endcannot>
@@ -43,7 +43,7 @@
                                     </div>
                                 </td>
                                 @can('catalogos.administrar')
-                                    <td class="text-end text-nowrap">
+                                    <td data-label="Acción" class="text-end text-nowrap">
                                         <form id="{{ $idFormulario }}" method="POST" action="{{ route('catalogs.basic.update', [$catalogo, $registro->id]) }}" class="d-inline">
                                             @csrf
                                             @method('PUT')

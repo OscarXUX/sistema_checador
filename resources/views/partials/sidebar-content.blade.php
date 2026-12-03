@@ -4,8 +4,8 @@
     $deviceSerial = config('services.hikvision.device_serial', 'DS-K1T804AEF');
 @endphp
 
-<div class="p-3 border-bottom border-secondary-subtle d-flex align-items-center justify-content-between gap-2">
-    <a href="{{ route('home') }}" class="d-flex align-items-center gap-2 text-decoration-none text-light">
+<div class="p-3 border-bottom border-secondary-subtle d-flex align-items-center justify-content-between gap-2 flex-shrink-0">
+    <a href="{{ route('home') }}" class="d-flex align-items-center gap-2 text-decoration-none text-body-emphasis">
         <span class="brand-badge" aria-hidden="true">
             <i class="bi bi-fingerprint"></i>
         </span>
@@ -74,7 +74,7 @@
     </ul>
 
     @can('catalogos.consultar')
-    <div class="text-uppercase text-secondary fw-semibold mb-2 mt-4 px-2" style="font-size: 0.7rem; letter-spacing: 0.08em;">
+    <div class="text-uppercase text-secondary fw-semibold mb-2 mt-3 px-2" style="font-size: 0.7rem; letter-spacing: 0.08em;">
         Catálogos
     </div>
     <ul class="nav flex-column gap-1">
@@ -117,7 +117,7 @@
     @endcan
 
     @if(auth()->user()->can('administrar') || auth()->user()->can('bitacora.consultar'))
-    <div class="text-uppercase text-secondary fw-semibold mb-2 mt-4 px-2" style="font-size: 0.7rem; letter-spacing: 0.08em;">
+    <div class="text-uppercase text-secondary fw-semibold mb-2 mt-3 px-2" style="font-size: 0.7rem; letter-spacing: 0.08em;">
         Administración
     </div>
     <ul class="nav flex-column gap-1">
@@ -157,16 +157,16 @@
     @endif
 </nav>
 
-<div class="p-3 border-top border-secondary-subtle">
+<div class="p-2 p-xl-3 border-top border-secondary-subtle flex-shrink-0">
     <div class="p-3 rounded-3 border border-secondary-subtle bg-dark bg-opacity-50" data-device-status-widget>
         <div class="d-flex align-items-center justify-content-between mb-2">
-            <span class="small fw-semibold text-light d-flex align-items-center gap-2">
+            <span class="small fw-semibold text-body-emphasis d-flex align-items-center gap-2">
                 <span class="status-dot checking" data-device-dot aria-hidden="true"></span>
                 <span>Terminal Hikvision</span>
             </span>
             <span class="small fw-semibold text-warning" data-device-label>Verificando...</span>
         </div>
-        <div class="small text-secondary font-mono-tabular mb-3" style="font-size: 0.75rem;" data-device-meta>
+        <div class="small text-secondary font-mono-tabular mb-2" style="font-size: 0.75rem;" data-device-meta>
             {{ $deviceSerial }} · {{ $deviceIp }}
         </div>
         <div class="d-grid gap-2">

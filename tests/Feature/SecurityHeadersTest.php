@@ -63,4 +63,27 @@ class SecurityHeadersTest extends TestCase
         $this->get('https://localhost/login')
             ->assertHeader('Strict-Transport-Security', 'max-age=63072000; includeSubDomains');
     }
+
+    public function test_pages_include_color_scheme_meta_and_theme_toggle(): void
+    {
+        $loginResponse = $this->get('/login')->assertOk();
+        $loginCsp = (string) $loginResponse->headers->get('Content-Security-Policy');
+        preg_match("/'nonce-([A-Za-z0-9+\/=]+)'/", $loginCsp, $loginMatch);
+        $this->assertNotEmpty($loginMatch);
+
+        $loginResponse->assertSee('<meta name="color-scheme" content="light dark">', false)
+            ->assertSee('id="btnCambiarTema"', false)
+            ->assertSee('<script nonce="'.$loginMatch[1].'">', false);
+
+        $this->actingAs(User::factory()->create());
+
+        $dashboardResponse = $this->get('/')->assertOk();
+        $dashboardCsp = (string) $dashboardResponse->headers->get('Content-Security-Policy');
+        preg_match("/'nonce-([A-Za-z0-9+\/=]+)'/", $dashboardCsp, $dashboardMatch);
+        $this->assertNotEmpty($dashboardMatch);
+
+        $dashboardResponse->assertSee('<meta name="color-scheme" content="light dark">', false)
+            ->assertSee('id="btnCambiarTema"', false)
+            ->assertSee('<script nonce="'.$dashboardMatch[1].'">', false);
+    }
 }

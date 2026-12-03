@@ -89,4 +89,4 @@ Variables de `tests/` con la nomenclatura (`$lstChecadas`, `$dataCambios`, `$lst
 | Prioridad | Pendiente | Detalle |
 |---|---|---|
 | 🟢 Baja | Departamento por id | Si algún día se necesita historial de cambios de nombre, pasar `employees.department` a `department_id`; hoy el nombre basta y renombrar actualiza en cascada |
-| 🟢 Baja | Turnos: lista de departamentos | La pantalla de asignaciones de rotación arma su lista con los departamentos de los empleados; se puede cambiar al catálogo cuando Oscar toque esa pantalla |
+| 🟢 Baja | Turnos: lista de departamentos | Resuelto el 02/12/2026 en `docs/parches/2026-12-02/22-35_seguridad-laravel-departamentos-turnos-y-accesibilidad.md` (`WorkShiftController::index()` ahora combina `Department::active()` con los departamentos de empleados) |

@@ -149,6 +149,7 @@ Revisiones posteriores:
 | Fecha | Resultado | Detalle |
 |---|---|---|
 | 30/11/2026 | 5 avisos en `symfony/http-kernel`, `symfony/routing` y `symfony/mailer`; actualizados a 7.4.24 o más | `docs/parches/2026-11-30/11-10_actualizar-symfony-avisos-de-seguridad.md` |
+| 02/12/2026 | 2 avisos en `laravel/framework` (`CVE-2026-142611`, `CVE-2026-142612`); actualizado de `12.72.0` a `12.75.0`. `composer audit` y `npm audit --omit=dev` con 0 avisos | `docs/parches/2026-12-02/22-35_seguridad-laravel-departamentos-turnos-y-accesibilidad.md` |
 
 ---
 

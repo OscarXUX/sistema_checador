@@ -5,7 +5,8 @@
 @section('page_subtitle', 'Quién hizo qué, cuándo y desde dónde. Solo lectura; los datos protegidos no se muestran')
 
 @section('content')
-<form id="frmFiltrosBitacora" method="GET" action="{{ route('audit.index') }}" class="surface-card p-3 p-md-4 mb-3">
+<search>
+    <form id="frmFiltrosBitacora" method="GET" action="{{ route('audit.index') }}" class="surface-card p-3 p-md-4 mb-3">
     <div class="row g-2 align-items-end">
         <div class="col-6 col-md-2">
             <label for="dtDesde" class="form-label small fw-medium">Desde</label>
@@ -54,15 +55,16 @@
     @if($rangoAjustado)
         <div class="alert alert-warning py-2 small mt-3 mb-0" role="status">El rango máximo es de {{ $maxDias }} días; se ajustó la fecha de inicio.</div>
     @endif
-</form>
+    </form>
+</search>
 
 <section class="surface-card p-3 p-md-4">
     <div class="d-flex justify-content-between align-items-center mb-2">
         <h2 id="lblRegistros" class="h6 fw-semibold mb-0">Registros</h2>
         <span id="lblTotal" class="badge text-bg-secondary">{{ $lstRegistros->total() }} registro(s)</span>
     </div>
-    <div tabindex="0" role="region" aria-labelledby="lblRegistros" class="table-responsive">
-        <table id="gridBitacora" class="table table-dark table-sm align-middle mb-0">
+    <div tabindex="0" role="region" aria-labelledby="lblRegistros" class="table-responsive catalog-table-wrapper">
+        <table id="gridBitacora" class="table table-dark table-sm align-middle mb-0 catalog-table">
             <thead>
                 <tr class="text-secondary small text-uppercase">
                     <th scope="col">Fecha y hora</th>
@@ -76,12 +78,12 @@
             <tbody>
                 @forelse($lstRegistros as $registro)
                     <tr>
-                        <td class="font-mono-tabular small text-nowrap">{{ $registro->created_at?->format('d/m/Y H:i:s') }}</td>
-                        <td class="small">{{ $registro->user?->name ?? ($registro->user_agent === 'consola' ? 'Consola' : 'Sistema') }}</td>
-                        <td><span class="badge bg-dark border border-info text-info font-mono-tabular">{{ $registro->action }}</span></td>
-                        <th scope="row" class="fw-normal small">{{ $registro->description }}</th>
-                        <td class="font-mono-tabular small">{{ $registro->ip_address ?? '—' }}</td>
-                        <td class="small">
+                        <td data-label="Fecha y hora" class="font-mono-tabular small text-nowrap">{{ $registro->created_at?->format('d/m/Y H:i:s') }}</td>
+                        <td data-label="Usuario" class="small">{{ $registro->user?->name ?? ($registro->user_agent === 'consola' ? 'Consola' : 'Sistema') }}</td>
+                        <td data-label="Acción"><span class="badge bg-dark border border-info text-info font-mono-tabular">{{ $registro->action }}</span></td>
+                        <th scope="row" data-label="Descripción" class="fw-normal small">{{ $registro->description }}</th>
+                        <td data-label="IP" class="font-mono-tabular small">{{ $registro->ip_address ?? '—' }}</td>
+                        <td data-label="Cambios" class="small">
                             @if($registro->old_values || $registro->new_values)
                                 <details>
                                     <summary class="text-info">Ver</summary>

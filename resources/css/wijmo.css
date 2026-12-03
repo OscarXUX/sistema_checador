@@ -2,10 +2,72 @@
 @import "@mescius/wijmo.styles/wijmo.css";
 @import "@mescius/wijmo.styles/themes/wijmo.theme.cleandark.css";
 
-/* Armonización Wijmo FlexGrid & FlexChart en tema oscuro */
+/* Armonización Wijmo FlexGrid & FlexChart para modo claro y oscuro */
+:root {
+    --wj-alt-bg-light: #f8fafc;
+    --wj-alt-bg-dark: #141c2e;
+    --wj-group-bg-light: #e0f2fe;
+    --wj-group-bg-dark: #1a243b;
+    --wj-selected-bg-light: rgba(2, 132, 199, 0.16);
+    --wj-selected-bg-dark: rgba(14, 165, 233, 0.24);
+    --wj-multi-bg-light: rgba(2, 132, 199, 0.1);
+    --wj-multi-bg-dark: rgba(14, 165, 233, 0.16);
+    --wj-gridline-light: rgba(15, 23, 42, 0.12);
+    --wj-gridline-dark: rgba(148, 163, 184, 0.14);
+    --wj-axis-light: rgba(15, 23, 42, 0.28);
+    --wj-axis-dark: rgba(148, 163, 184, 0.26);
+
+    --wj-alt-bg: var(--wj-alt-bg-light);
+    --wj-group-bg: var(--wj-group-bg-light);
+    --wj-selected-bg: var(--wj-selected-bg-light);
+    --wj-multi-bg: var(--wj-multi-bg-light);
+    --wj-gridline: var(--wj-gridline-light);
+    --wj-axis: var(--wj-axis-light);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --wj-alt-bg: var(--wj-alt-bg-dark);
+        --wj-group-bg: var(--wj-group-bg-dark);
+        --wj-selected-bg: var(--wj-selected-bg-dark);
+        --wj-multi-bg: var(--wj-multi-bg-dark);
+        --wj-gridline: var(--wj-gridline-dark);
+        --wj-axis: var(--wj-axis-dark);
+    }
+}
+
+:root[data-bs-theme="light"] {
+    --wj-alt-bg: var(--wj-alt-bg-light);
+    --wj-group-bg: var(--wj-group-bg-light);
+    --wj-selected-bg: var(--wj-selected-bg-light);
+    --wj-multi-bg: var(--wj-multi-bg-light);
+    --wj-gridline: var(--wj-gridline-light);
+    --wj-axis: var(--wj-axis-light);
+}
+
+:root[data-bs-theme="dark"] {
+    --wj-alt-bg: var(--wj-alt-bg-dark);
+    --wj-group-bg: var(--wj-group-bg-dark);
+    --wj-selected-bg: var(--wj-selected-bg-dark);
+    --wj-multi-bg: var(--wj-multi-bg-dark);
+    --wj-gridline: var(--wj-gridline-dark);
+    --wj-axis: var(--wj-axis-dark);
+}
+
+@supports (color: light-dark(white, black)) {
+    :root {
+        --wj-alt-bg: light-dark(var(--wj-alt-bg-light), var(--wj-alt-bg-dark));
+        --wj-group-bg: light-dark(var(--wj-group-bg-light), var(--wj-group-bg-dark));
+        --wj-selected-bg: light-dark(var(--wj-selected-bg-light), var(--wj-selected-bg-dark));
+        --wj-multi-bg: light-dark(var(--wj-multi-bg-light), var(--wj-multi-bg-dark));
+        --wj-gridline: light-dark(var(--wj-gridline-light), var(--wj-gridline-dark));
+        --wj-axis: light-dark(var(--wj-axis-light), var(--wj-axis-dark));
+    }
+}
+
 .wj-control {
-    background-color: #111827;
-    color: #e2e8f0;
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
     border-color: var(--border-subtle);
     font-family: inherit;
 }
@@ -21,47 +83,48 @@
 }
 
 .wj-flexgrid .wj-colheaders .wj-header {
-    background-color: #172033;
-    color: #cbd5e1;
+    background-color: var(--bg-table-head);
+    color: var(--text-primary);
     font-weight: 600;
     font-size: 0.78rem;
     letter-spacing: 0.02em;
     text-transform: uppercase;
-    border-color: rgba(148, 163, 184, 0.14);
+    border-color: var(--border-subtle);
 }
 
 .wj-flexgrid .wj-cell {
-    background-color: #111827;
-    border-color: rgba(148, 163, 184, 0.1);
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    border-color: var(--border-subtle);
     padding: 0.55rem 0.65rem;
     display: flex;
     align-items: center;
 }
 
 .wj-flexgrid .wj-cell.wj-alt {
-    background-color: #141c2e;
+    background-color: var(--wj-alt-bg);
 }
 
 .wj-flexgrid .wj-cell.wj-group {
-    background-color: #1a243b;
-    color: #7dd3fc;
+    background-color: var(--wj-group-bg);
+    color: var(--text-info);
     font-weight: 600;
 }
 
 .wj-flexgrid .wj-columnfooters .wj-cell {
-    background-color: #0f172a;
-    color: #38bdf8;
+    background-color: var(--bg-surface-elevated);
+    color: var(--text-info);
     font-weight: 700;
-    border-top: 2px solid rgba(56, 189, 248, 0.35);
+    border-top: 2px solid var(--text-info);
 }
 
 .wj-flexgrid .wj-state-selected {
-    background-color: rgba(14, 165, 233, 0.24) !important;
-    color: #fff !important;
+    background-color: var(--wj-selected-bg) !important;
+    color: var(--text-primary) !important;
 }
 
 .wj-flexgrid .wj-state-multi-selected {
-    background-color: rgba(14, 165, 233, 0.16) !important;
+    background-color: var(--wj-multi-bg) !important;
 }
 
 .wj-flexchart {
@@ -84,31 +147,36 @@
     }
 }
 
-.wj-flexchart .wj-label {
-    fill: #94a3b8;
+.wj-flexchart .wj-label,
+.wj-flexchart .wj-title {
+    fill: var(--text-muted);
     font-size: 11px;
 }
 
+.wj-flexchart .wj-legend .wj-label {
+    fill: var(--text-primary);
+}
+
 .wj-flexchart .wj-gridline {
-    stroke: rgba(148, 163, 184, 0.12);
+    stroke: var(--wj-gridline);
 }
 
 .wj-flexchart .wj-axis-line {
-    stroke: rgba(148, 163, 184, 0.24);
+    stroke: var(--wj-axis);
 }
 
 .wj-tooltip {
-    background-color: #0f172a !important;
-    color: #f8fafc !important;
-    border: 1px solid rgba(56, 189, 248, 0.35) !important;
+    background-color: var(--bg-surface) !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--text-info) !important;
     border-radius: 0.5rem !important;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45) !important;
+    box-shadow: var(--card-shadow) !important;
     padding: 0.5rem 0.75rem !important;
 }
 
 .wj-dropdown-panel,
 .wj-columnfiltereditor {
-    background-color: #161f31 !important;
-    color: #f1f5f9 !important;
-    border: 1px solid rgba(148, 163, 184, 0.25) !important;
+    background-color: var(--bg-surface-elevated) !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border-strong) !important;
 }

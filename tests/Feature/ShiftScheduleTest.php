@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\AttendanceLog;
 use App\Models\DailySummary;
+use App\Models\Department;
 use App\Models\Employee;
 use App\Models\EmployeeGroup;
 use App\Models\ShiftException;
@@ -236,6 +237,19 @@ class ShiftScheduleTest extends TestCase
         $response->assertSee('id="btnTabAsignaciones"', false);
         $response->assertSee('id="btnTabExcepciones"', false);
         $response->assertSee('Vista Previa de 14 Días');
+    }
+
+    public function test_shifts_view_lists_active_catalog_departments_even_without_employees(): void
+    {
+        Department::create(['name' => 'Logística', 'is_active' => true]);
+        Department::create(['name' => 'Archivado', 'is_active' => false]);
+
+        $this->withoutVite();
+
+        $response = $this->get('/shifts')->assertOk();
+
+        $response->assertSee('<option value="Logística">Logística</option>', false);
+        $response->assertDontSee('<option value="Archivado"', false);
     }
 
     /**

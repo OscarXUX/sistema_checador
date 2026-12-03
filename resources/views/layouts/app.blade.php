@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="es" data-bs-theme="dark">
+<html lang="es">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="color-scheme" content="dark">
+    @include('partials.theme-head')
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Checador Biométrico Hikvision')</title>
 
@@ -62,6 +62,18 @@
                     <span class="d-none d-sm-inline">Sincronizar</span>
                 </button>
                 @endcan
+                <button id="btnCambiarTema" type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center theme-toggle-btn" data-theme-toggle title="Cambiar tema de color">
+                    <span class="theme-option-light">
+                        <i class="bi bi-sun-fill" aria-hidden="true"></i>
+                        <span class="d-none d-xl-inline">Modo claro</span>
+                        <span class="visually-hidden">Cambiar a modo claro</span>
+                    </span>
+                    <span class="theme-option-dark">
+                        <i class="bi bi-moon-stars-fill" aria-hidden="true"></i>
+                        <span class="d-none d-xl-inline">Modo oscuro</span>
+                        <span class="visually-hidden">Cambiar a modo oscuro</span>
+                    </span>
+                </button>
                 @auth
                     <form method="POST" action="{{ route('logout') }}" class="d-flex align-items-center gap-2 ms-1">
                         @csrf

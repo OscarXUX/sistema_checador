@@ -1,16 +1,28 @@
 <!DOCTYPE html>
-<html lang="es" data-bs-theme="dark">
+<html lang="es">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="color-scheme" content="dark">
+    @include('partials.theme-head')
     <meta name="robots" content="noindex">
     <title>Iniciar sesión — Checador Hikvision</title>
 
     {{-- Solo estilos: el JS del sistema consulta rutas protegidas --}}
     @vite(['resources/css/app.css'])
 </head>
-<body class="d-flex align-items-center justify-content-center min-vh-100 p-3">
+<body class="d-flex align-items-center justify-content-center min-vh-100 p-3 position-relative">
+<button id="btnCambiarTema" type="button" class="btn btn-sm btn-outline-secondary position-fixed top-0 end-0 m-3 d-inline-flex align-items-center theme-toggle-btn" data-theme-toggle title="Cambiar tema de color">
+    <span class="theme-option-light">
+        <i class="bi bi-sun-fill" aria-hidden="true"></i>
+        <span class="d-none d-sm-inline">Modo claro</span>
+        <span class="visually-hidden">Cambiar a modo claro</span>
+    </span>
+    <span class="theme-option-dark">
+        <i class="bi bi-moon-stars-fill" aria-hidden="true"></i>
+        <span class="d-none d-sm-inline">Modo oscuro</span>
+        <span class="visually-hidden">Cambiar a modo oscuro</span>
+    </span>
+</button>
 <main class="w-100" style="max-width: 400px;">
     <div class="d-flex align-items-center gap-2 mb-4 justify-content-center">
         <span class="brand-badge" aria-hidden="true">
@@ -114,6 +126,44 @@ document.addEventListener('DOMContentLoaded', () => {
             setVisible(false);
         }
     });
+
+    const btnCambiarTema = document.getElementById('btnCambiarTema');
+    if (btnCambiarTema) {
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        const mediaDark = window.matchMedia('(prefers-color-scheme: dark)');
+        const readStored = () => {
+            try {
+                const raw = localStorage.getItem('color-scheme');
+                return raw === 'light' || raw === 'dark' ? raw : null;
+            } catch {
+                return null;
+            }
+        };
+        let storedScheme = readStored();
+        const applyScheme = (scheme) => {
+            if (meta) meta.content = scheme ?? 'light dark';
+            document.documentElement.dataset.bsTheme = scheme ?? (mediaDark.matches ? 'dark' : 'light');
+        };
+        btnCambiarTema.addEventListener('click', () => {
+            const rendered = storedScheme ?? (mediaDark.matches ? 'dark' : 'light');
+            const target = rendered === 'dark' ? 'light' : 'dark';
+            const systemPref = mediaDark.matches ? 'dark' : 'light';
+            storedScheme = target !== systemPref ? target : null;
+            try {
+                if (storedScheme) localStorage.setItem('color-scheme', storedScheme);
+                else localStorage.removeItem('color-scheme');
+            } catch {}
+            applyScheme(storedScheme);
+        });
+        mediaDark.addEventListener('change', () => {
+            if (storedScheme === null) applyScheme(null);
+        });
+        window.addEventListener('storage', (e) => {
+            if (e.key !== 'color-scheme') return;
+            storedScheme = e.newValue === 'light' || e.newValue === 'dark' ? e.newValue : null;
+            applyScheme(storedScheme);
+        });
+    }
 });
 </script>
 </body>

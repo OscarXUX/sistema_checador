@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Department;
 use App\Models\Employee;
 use App\Models\EmployeeGroup;
 use App\Models\ShiftException;
@@ -66,10 +67,14 @@ class WorkShiftController extends Controller
             ->orderBy('full_name')
             ->get();
 
-        $lstDepartamentos = $lstEmpleados->pluck('department')
+        $lstDepartamentos = Department::active()
+            ->orderBy('name')
+            ->pluck('name')
+            ->merge($lstEmpleados->pluck('department'))
             ->filter(fn ($d): bool => is_string($d) && trim($d) !== '')
+            ->map(fn (string $d): string => trim($d))
             ->unique()
-            ->sort()
+            ->sort(SORT_NATURAL | SORT_FLAG_CASE)
             ->values();
 
         $lstEmpleadosVista = $previewDepartment !== ''
